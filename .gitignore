@@ -4,3 +4,5 @@ router-cam/router-cam.wasm
 *.bak
 .~*.lock
 .DS_Store
+# the G-code folder approved in SolidCraft
+/gcode/
