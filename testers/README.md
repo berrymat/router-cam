@@ -10,6 +10,9 @@ a failed test.**
 
 > You run these at your own risk, and you know your machine better than we do. Stay beside it
 > with a hand on the E-Stop. CANCEL on the Run screen is not an emergency stop.
+>
+> **Onefinity doesn't support this software** and won't help with or warranty problems it causes. If
+> your machine is under warranty, consider that before running these files.
 
 | File | What it is | Lowest point | Cutting time |
 |---|---|---|---|
