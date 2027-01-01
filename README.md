@@ -9,6 +9,12 @@ check them, and write the G-code without leaving the design.
 > RealTime CNC's RTS-X, but it has not cut anything. Check every program yourself, and make the
 > first run a cut in the air.
 
+## Testers wanted
+
+Do you have a Onefinity with the Redline controller? [Three small test files](testers/README.md)
+would show whether the G-code does on a machine what it does in simulation. You don't need
+SolidCraft, and the first stages use no bit and cut nothing.
+
 ## What it does
 
 - **Cuts**: profiles with tabs, pockets, drilling, facing, chamfers, engraving, V-carving,

@@ -1,0 +1,2 @@
+# G-code keeps its CR LF line ends
+*.nc -text

@@ -1,0 +1,57 @@
+name: Test report
+description: Tell us how the test files behaved on your machine
+title: "Test report: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. Only the first three answers are needed. This page is public, so please leave out serial numbers and anything else private.
+  - type: dropdown
+    id: stage
+    attributes:
+      label: How far did you get?
+      options:
+        - Stage 1, on the screen only
+        - Stage 2, in the air
+        - Stage 3, the tool change in the air
+        - Stage 4, a cut in scrap
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Did it behave as the instructions describe?
+      options:
+        - Yes, all of it
+        - Mostly, with something to mention
+        - No, I stopped
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine, and the software version shown in RTS-X
+      placeholder: Elite Journeyman Gen 2, RTS-X 1.7.15
+    validations:
+      required: true
+  - type: textarea
+    id: different
+    attributes:
+      label: Anything different from the instructions?
+      description: Which file, what you expected and what it did. The line number on the Run screen helps.
+  - type: textarea
+    id: toolchange
+    attributes:
+      label: Stage 3, the tool change
+      description: Did it stop at T1? At T2? What did the screen say, and what did you press to carry on?
+  - type: textarea
+    id: sizes
+    attributes:
+      label: Stage 4, measured sizes
+      description: The bit and material, then each pocket's size along X and Y and its depth, in mm.
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Photos or video
+      description: Drag them in here.

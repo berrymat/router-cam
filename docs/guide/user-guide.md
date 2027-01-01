@@ -890,8 +890,11 @@ here yet.
    leave room on every side.
 3. **Fit the first file's tool** and **set Z0 on the top of the board.** Every
    depth in the file is measured down from there.
-4. **Run the first file.** For a first attempt, raise Z0 well above the board and
-   watch the machine trace the job in the air.
+4. **Run the first file.** For a first attempt, take the bit out, raise Z0 well
+   above the board and watch the machine trace the job in the air. Set the
+   controller's Tool Change Mode to Disabled for that: otherwise `M6` may send
+   the spindle down to the tool setter to measure a bit that isn't there. The
+   [test files](../../testers/README.md) go through this step by step.
 5. **Change the tool, set Z0 on the top of the board again**, and run the next
    file. Leave X0 Y0 alone.
 6. When the last file ends, cut the holding tabs and sand them off.
@@ -913,9 +916,6 @@ insert commands, and cut the same way. Two things to know:
   limited amount of a sketch at a time. If a sketch is too big, the check says
   so; move some of its shapes to another sketch and add an operation for that
   one.
-
-`cam/designs/` holds two larger examples made this way, with the script that
-built them.
 
 ## 13. When something goes wrong
 
