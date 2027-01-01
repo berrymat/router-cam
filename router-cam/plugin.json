@@ -4,7 +4,7 @@
  "version": "0.51.0",
  "min_host_version": "0.62.0",
  "updates": {
-  "github": "berrymat/solidcraft-router-cam"
+  "github": "berrymat/router-cam"
  },
  "description": "Keeps a CNC job (stock, machine, tools, operations) in the design and writes checked G-code for the Onefinity Redline controller: profiles, pockets, drilling, V-carving, inlays, facing, chamfers, engraving, reliefs, parts from bodies.",
  "capabilities": [
