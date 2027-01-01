@@ -1,0 +1,22 @@
+{
+  "entry": "chamfer",
+  "params": {
+    "picks": [
+      {
+        "type": "profile",
+        "sketch": 1,
+        "index": 0
+      }
+    ],
+    "width": 1.5
+  },
+  "design": "plate-job.sc",
+  "expect": {
+    "reply": {
+      "result": {
+        "ops": 5,
+        "did": "chamfer picked shapes"
+      }
+    }
+  }
+}

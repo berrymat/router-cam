@@ -1,0 +1,12 @@
+{
+ "entry": "tool",
+ "params": {
+  "number": 5,
+  "material": "steel"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "must be one of"
+ }
+}

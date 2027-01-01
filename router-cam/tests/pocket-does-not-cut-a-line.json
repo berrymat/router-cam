@@ -1,0 +1,17 @@
+{
+  "entry": "pocket",
+  "params": {
+    "picks": [
+      {
+        "type": "external_sketch_curve",
+        "sketch": 1,
+        "id": "l5"
+      }
+    ]
+  },
+  "design": "lines-job.sc",
+  "expect": {
+    "error": "any",
+    "message": "only an engraving"
+  }
+}

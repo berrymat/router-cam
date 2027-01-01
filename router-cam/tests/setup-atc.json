@@ -1,0 +1,14 @@
+{
+ "entry": "setup",
+ "params": {
+  "atc": true
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "stock 18 mm"
+   }
+  }
+ }
+}

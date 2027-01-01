@@ -1,0 +1,22 @@
+{
+ "entry": "parts",
+ "params": {
+  "bodies": [
+   "Upright"
+  ],
+  "tabs": 2
+ },
+ "design": "panels.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "parts": [
+     "Upright"
+    ],
+    "added": 1,
+    "ops": 1,
+    "left_out": []
+   }
+  }
+ }
+}

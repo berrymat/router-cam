@@ -1,0 +1,12 @@
+{
+ "entry": "save-tools",
+ "params": {},
+ "design": "sign-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "library": 2
+   }
+  }
+ }
+}

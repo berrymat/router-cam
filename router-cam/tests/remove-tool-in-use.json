@@ -1,0 +1,11 @@
+{
+ "entry": "remove-tool",
+ "params": {
+  "row": "t2"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "used by an operation"
+ }
+}

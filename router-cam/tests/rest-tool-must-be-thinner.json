@@ -1,0 +1,13 @@
+{
+ "entry": "pocket",
+ "params": {
+  "depth": 4,
+  "tool": 2,
+  "rest_tool": 1
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "must be thinner"
+ }
+}

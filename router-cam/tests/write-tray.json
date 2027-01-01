@@ -1,0 +1,21 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "tray-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "tray-1-T2.nc",
+     "tray-2-T1.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/tray-1-T2.nc",
+   "gcode/tray-2-T1.nc",
+   "gcode/tray.svg",
+   "gcode/tray-cut.png"
+  ]
+ }
+}

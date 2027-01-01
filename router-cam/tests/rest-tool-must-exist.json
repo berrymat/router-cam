@@ -1,0 +1,12 @@
+{
+ "entry": "pocket",
+ "params": {
+  "depth": 4,
+  "rest_tool": 9
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "there is no tool 9 for the rest cuts"
+ }
+}

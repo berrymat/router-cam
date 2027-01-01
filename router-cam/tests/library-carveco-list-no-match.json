@@ -1,0 +1,23 @@
+{
+ "entry": "library-tools",
+ "params": {
+  "file": "test-bits.tdb",
+  "only": "no such thing",
+  "choose": true
+ },
+ "design": "sign-job.sc",
+ "grants": {
+  "folders": [
+   {
+    "name": "gcode",
+    "read": true,
+    "write": true,
+    "from": "carveco"
+   }
+  ]
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "none of the 9 tools"
+ }
+}

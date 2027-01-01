@@ -1,0 +1,14 @@
+{
+ "entry": "move-down",
+ "params": {
+  "row": "op4"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "already at the end"
+   }
+  }
+ }
+}

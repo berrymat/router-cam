@@ -1,0 +1,15 @@
+{
+  "entry": "engrave",
+  "params": {
+    "bit": "3",
+    "shapes": "outlines"
+  },
+  "design": "plate-job.sc",
+  "expect": {
+    "reply": {
+      "result": {
+        "ops": 5
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "bead-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "bead-top-1-T1.nc",
+     "bead-top-2-T2.nc",
+     "bead-bottom-1-T1.nc",
+     "bead-bottom-2-T2.nc"
+    ],
+    "pictures": [
+     "bead-top.svg",
+     "bead-bottom.svg"
+    ]
+   }
+  },
+  "files": [
+   "gcode/bead-top-1-T1.nc",
+   "gcode/bead-top-2-T2.nc",
+   "gcode/bead-bottom-1-T1.nc",
+   "gcode/bead-bottom-2-T2.nc",
+   "gcode/bead-top.svg",
+   "gcode/bead-bottom.svg",
+   "gcode/bead-top-cut.png",
+   "gcode/bead-bottom-cut.png"
+  ]
+ }
+}

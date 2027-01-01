@@ -1,0 +1,14 @@
+{
+  "entry": "drill",
+  "params": {
+    "bit": "2"
+  },
+  "design": "plate-job.sc",
+  "expect": {
+    "reply": {
+      "result": {
+        "ops": 5
+      }
+    }
+  }
+}

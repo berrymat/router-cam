@@ -1,0 +1,14 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "inlay-pocket-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": true,
+    "ops": 1,
+    "warnings": []
+   }
+  }
+ }
+}

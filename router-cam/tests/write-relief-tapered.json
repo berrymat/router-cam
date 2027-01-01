@@ -1,0 +1,21 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "relief-tapered-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "tapered-1-T1.nc",
+     "tapered-2-T2.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/tapered-1-T1.nc",
+   "gcode/tapered-2-T2.nc",
+   "gcode/tapered.svg",
+   "gcode/tapered-cut.png"
+  ]
+ }
+}

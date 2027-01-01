@@ -1,0 +1,16 @@
+{
+ "entry": "profile",
+ "params": {
+  "name": "second cut",
+  "tabs": 2
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 5,
+    "did": "second cut"
+   }
+  }
+ }
+}

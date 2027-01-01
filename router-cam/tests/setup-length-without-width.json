@@ -1,0 +1,11 @@
+{
+ "entry": "setup",
+ "params": {
+  "length": 300
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "both a length and a width"
+ }
+}

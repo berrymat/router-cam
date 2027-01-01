@@ -1,0 +1,10 @@
+{
+ "entry": "pocket",
+ "params": {
+  "tool": 2
+ },
+ "design": "relief-job.sc",
+ "expect": {
+  "error": "invalid_input"
+ }
+}

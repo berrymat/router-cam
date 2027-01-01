@@ -1,0 +1,21 @@
+{
+ "entry": "parts",
+ "params": {},
+ "design": "door.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "parts": [
+     "Door"
+    ],
+    "added": 7,
+    "ops": 7,
+    "left_out": [
+     {
+      "body": "Frame"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "entry": "setup",
+ "params": {
+  "length": 220,
+  "width": 140,
+  "origin": "lower left",
+  "z_zero": "machine bed",
+  "machine": "Onefinity Woodworker"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "stock 220 x 140 x 18 mm"
+   }
+  }
+ }
+}

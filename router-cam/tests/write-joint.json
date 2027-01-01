@@ -1,0 +1,19 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "joint-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "joint.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/joint.nc",
+   "gcode/joint.svg",
+   "gcode/joint-cut.png"
+  ]
+ }
+}

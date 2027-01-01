@@ -1,0 +1,13 @@
+{
+ "entry": "parts",
+ "params": {
+  "bodies": [
+   "Block"
+  ]
+ },
+ "design": "panels.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "Block is not a flat panel"
+ }
+}

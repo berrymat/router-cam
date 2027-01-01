@@ -1,0 +1,11 @@
+{
+ "entry": "tool",
+ "params": {
+  "number": 2
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "already exists"
+ }
+}

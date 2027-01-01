@@ -1,0 +1,2300 @@
+{
+ "id": "router-cam",
+ "name": "Router CAM",
+ "version": "0.51.0",
+ "min_host_version": "0.62.0",
+ "updates": {
+  "github": "berrymat/solidcraft-router-cam"
+ },
+ "description": "Keeps a CNC job (stock, machine, tools, operations) in the design and writes checked G-code for the Onefinity Redline controller: profiles, pockets, drilling, V-carving, inlays, facing, chamfers, engraving, reliefs, parts from bodies.",
+ "capabilities": [
+  "commands@0.2",
+  "ui@0.1",
+  "storage@0.1",
+  "forms@0.1",
+  "user-storage@0.1",
+  "dialog@0.1"
+ ],
+ "runtime": {
+  "module": "router-cam.wasm",
+  "data_format": 1,
+  "commands": [
+   "storage.get",
+   "storage.set",
+   "document.inspect",
+   "sketch.inspect",
+   "timeline.delete",
+   "sketch.create3d",
+   "sketch.paste_ink",
+   "sketch.finish",
+   "select.clear",
+   "model.mesh",
+   "model.faces",
+   "model.edges",
+   "plugin.preview",
+   "surface.loft",
+   "appearance.assign"
+  ],
+  "permissions": {
+   "files": [
+    {
+     "name": "gcode",
+     "read": true,
+     "write": true
+    }
+   ]
+  },
+  "entries": [
+   {
+    "name": "setup",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Stock and machine",
+     "type": "object",
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "thickness": {
+       "type": "number",
+       "title": "Stock thickness",
+       "default": 18,
+       "unit": "mm",
+       "minimum": 0.1,
+       "description": "The sheet as you measure it, not its nominal size: a cut through goes this deep, and a slot that takes a panel's edge is cut this wide."
+      },
+      "fit_clearance": {
+       "type": "number",
+       "title": "Fit clearance",
+       "default": 0.1,
+       "unit": "mm",
+       "minimum": 0,
+       "maximum": 2,
+       "description": "For parts made from bodies: the gap left on each side of a panel in a slot, a recess or a notch in an edge. 0 cuts them as modelled. Sketches you draw are always cut as drawn."
+      },
+      "length": {
+       "type": "number",
+       "title": "Stock length (X)",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "0 with width 0: the stock is taken to be as big as the drawing. With a size, a cut that leaves the stock is refused."
+      },
+      "width": {
+       "type": "number",
+       "title": "Stock width (Y)",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0
+      },
+      "place": {
+       "type": "string",
+       "title": "Stock position",
+       "enum": [
+        "centred on the drawing",
+        "corner at the sketch origin"
+       ],
+       "default": "centred on the drawing",
+       "description": "Where a stock of a given size lies in the sketch: round the middle of the drawing, or with its lower left corner on the sketch's origin."
+      },
+      "origin": {
+       "type": "string",
+       "title": "X0 Y0 is at",
+       "enum": [
+        "sketch origin",
+        "lower left",
+        "lower right",
+        "upper left",
+        "upper right",
+        "centre"
+       ],
+       "default": "sketch origin",
+       "description": "Where you zero X and Y on the machine: the sketch's own origin, or a corner or the centre of the stock."
+      },
+      "z_zero": {
+       "type": "string",
+       "title": "Z0 is at",
+       "enum": [
+        "top of the stock",
+        "machine bed"
+       ],
+       "default": "top of the stock",
+       "description": "Where you zero Z: on top of the stock, or on the bed (spoilboard) the stock lies on. With the bed, a cut through ends at the bed whatever the stock's real thickness."
+      },
+      "flip": {
+       "type": "string",
+       "title": "Turn over",
+       "enum": [
+        "left to right",
+        "front to back"
+       ],
+       "default": "left to right",
+       "description": "For a job with operations cut from the bottom: how the board is turned over between its sides. left to right: its left edge goes to the right, about a line along Y through the stock's middle. front to back: its front edge goes to the back. Give the stock's length and width: its edges or alignment pins line the two sides up."
+      },
+      "pin_tool": {
+       "type": "integer",
+       "title": "Alignment pins tool (0 = none)",
+       "default": 0,
+       "minimum": 0,
+       "maximum": 99,
+       "description": "For a job cut from both sides: an end mill as wide as your dowels. Before the top's other cuts it drills two holes on the line the board turns over about, one each side of the drawing, through the board and into the spoilboard. Fit dowels in them and turn the board over onto them: X0 Y0 then stays put. 0: zero X and Y again on the stock's corner or centre instead."
+      },
+      "pin_depth": {
+       "type": "number",
+       "title": "Pin holes into the spoilboard",
+       "default": 10,
+       "unit": "mm",
+       "minimum": 1,
+       "maximum": 50,
+       "description": "How far the alignment holes go below the board, into the spoilboard.",
+       "x-solidcraft-visible-when": {
+        "not": {
+         "field": "pin_tool",
+         "eq": 0
+        }
+       }
+      },
+      "overcut": {
+       "type": "number",
+       "title": "Cut into spoilboard",
+       "default": 0.3,
+       "unit": "mm",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "safe_z": {
+       "type": "number",
+       "title": "Safe height",
+       "default": 10,
+       "unit": "mm",
+       "minimum": 1,
+       "maximum": 200
+      },
+      "machine": {
+       "type": "string",
+       "title": "Machine",
+       "enum": [
+        "none",
+        "Onefinity Woodworker",
+        "Onefinity Journeyman",
+        "Onefinity Foreman",
+        "custom"
+       ],
+       "default": "none",
+       "description": "A program that moves further than the machine's travel is refused. Gen 2 Elite, X x Y x Z: Woodworker 838 x 838 x 160 mm, Journeyman 1244 x 838 x 160, Foreman 1244 x 1247 x 160. none: not checked."
+      },
+      "travel_x": {
+       "type": "number",
+       "title": "Travel in X",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "x-solidcraft-visible-when": {
+        "field": "machine",
+        "eq": "custom"
+       }
+      },
+      "travel_y": {
+       "type": "number",
+       "title": "Travel in Y",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "x-solidcraft-visible-when": {
+        "field": "machine",
+        "eq": "custom"
+       }
+      },
+      "travel_z": {
+       "type": "number",
+       "title": "Travel in Z",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "x-solidcraft-visible-when": {
+        "field": "machine",
+        "eq": "custom"
+       }
+      },
+      "file": {
+       "type": "string",
+       "title": "G-code file name",
+       "default": "part.nc",
+       "description": "A plain name ending in .nc or .ngc."
+      },
+      "split_tools": {
+       "type": "boolean",
+       "title": "One G-code file per tool",
+       "default": true,
+       "description": "On: each tool gets its own file, to run after fitting that tool and zeroing Z. Off: one file with tool changes in it, which only stops for them when Manual tool change is switched on in the controller's tool settings."
+      },
+      "atc": {
+       "type": "boolean",
+       "title": "Automatic tool changer (ATC)",
+       "default": false,
+       "description": "For a machine that changes its tools itself and measures each on a tool setter. On: always one file; Z is zeroed once for the whole job; the file lists the tools it needs, whose numbers must be those in the controller's tool table; after each change the tool stays fully up until it is over the work."
+      },
+      "arcs": {
+       "type": "boolean",
+       "title": "Write arcs (G2/G3)",
+       "default": true,
+       "description": "On: round parts of a path are written as arcs, for a shorter file and smoother motion. Off: everything is short straight moves."
+      }
+     },
+     "x-solidcraft-icon": "icons/stock.svg"
+    },
+    "model_group": false
+   },
+   {
+    "name": "tool",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add tool",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "number": {
+       "type": "integer",
+       "title": "Tool number (0 = the next free number)",
+       "default": 0,
+       "minimum": 0,
+       "maximum": 99
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": ""
+      },
+      "kind": {
+       "type": "string",
+       "title": "Type",
+       "enum": [
+        "end mill",
+        "v-bit",
+        "ball nose",
+        "tapered ball nose",
+        "bowl bit",
+        "roundover bit"
+       ],
+       "default": "end mill"
+      },
+      "angle": {
+       "type": "number",
+       "title": "V-bit angle (degrees, whole angle)",
+       "default": 60,
+       "minimum": 10,
+       "maximum": 170,
+       "x-solidcraft-visible-when": {
+        "field": "kind",
+        "eq": "v-bit"
+       }
+      },
+      "diameter": {
+       "type": "number",
+       "title": "Diameter",
+       "default": 6,
+       "unit": "mm",
+       "minimum": 0.1,
+       "maximum": 100,
+       "description": "For a V-bit or a tapered ball nose: its widest diameter (on a tapered one usually the shank's)."
+      },
+      "tip_radius": {
+       "type": "number",
+       "title": "Ball tip radius",
+       "default": 0.5,
+       "unit": "mm",
+       "minimum": 0.05,
+       "maximum": 50,
+       "description": "The R in the bit's name: R0.5 is a ball 1 mm across. Makers who give the tip's diameter mean twice this.",
+       "x-solidcraft-visible-when": {
+        "field": "kind",
+        "eq": "tapered ball nose"
+       }
+      },
+      "corner_radius": {
+       "type": "number",
+       "title": "Corner radius",
+       "default": 2,
+       "unit": "mm",
+       "minimum": 0.05,
+       "maximum": 50,
+       "description": "The R of the rounded corners, less than half the diameter: 1/4 in (6.35 mm) on a common 3/4 in bowl and tray bit. An end mill with rounded corners is entered the same way; a bit that is round all the way (core box) is a ball nose.",
+       "x-solidcraft-visible-when": {
+        "field": "kind",
+        "eq": "bowl bit"
+       }
+      },
+      "round_radius": {
+       "type": "number",
+       "title": "Roundover radius",
+       "default": 3,
+       "unit": "mm",
+       "minimum": 0.1,
+       "maximum": 50,
+       "description": "The radius it leaves on an edge, at most half the diameter. The diameter is that of the widest part that cuts. Use a bit that plunges (a point or plunge roundover), not one with a guide bearing: a bearing would run into the wood.",
+       "x-solidcraft-visible-when": {
+        "field": "kind",
+        "eq": "roundover bit"
+       }
+      },
+      "taper": {
+       "type": "number",
+       "title": "Taper of each side (degrees)",
+       "default": 5,
+       "minimum": 0.5,
+       "maximum": 45,
+       "description": "How far each side leans from the bit's axis, as makers give it: often 2 to 6 degrees.",
+       "x-solidcraft-visible-when": {
+        "field": "kind",
+        "eq": "tapered ball nose"
+       }
+      },
+      "material": {
+       "type": "string",
+       "title": "Material (starting feeds)",
+       "enum": [
+        "as entered",
+        "softwood",
+        "hardwood",
+        "plywood",
+        "MDF",
+        "acrylic"
+       ],
+       "default": "as entered",
+       "description": "Choosing a material fills in the four numbers below for this tool, replacing what is typed there. They are starting points only (rules of thumb for a 2-flute cutter, not a cutter maker's chart): try them on scrap and adjust. Afterwards the numbers can be edited; they are filled in again only when the material, the diameter or the type changes."
+      },
+      "rpm": {
+       "type": "integer",
+       "title": "Spindle speed (rpm)",
+       "default": 18000,
+       "minimum": 0,
+       "maximum": 100000
+      },
+      "feed": {
+       "type": "number",
+       "title": "Feed (mm/min)",
+       "default": 2500,
+       "minimum": 1,
+       "description": "Onefinity's own files use about 2500 for a 1/4 in end mill and 2100 for a 60 degree V-bit. Use less for a thinner end mill: about 1300 for 1/8 in. A tapered ball nose goes by its ball: about 400 for R0.5, 850 for R1."
+      },
+      "plunge": {
+       "type": "number",
+       "title": "Plunge feed (mm/min)",
+       "default": 1500,
+       "minimum": 1,
+       "description": "Straight down into the wood. Onefinity's own files use about 1500 for a 1/4 in end mill and 1000 for a V-bit."
+      },
+      "stepdown": {
+       "type": "number",
+       "title": "Depth per pass",
+       "default": 2.5,
+       "unit": "mm",
+       "minimum": 0.01,
+       "description": "How deep each pass cuts. About 0.4 of the tool's diameter: 2.5 mm for 6 mm or 1/4 in, 1.3 mm for 1/8 in. A tapered ball nose goes by its ball: a little under its radius."
+      },
+      "stepover": {
+       "type": "number",
+       "title": "Pocket stepover (fraction of diameter)",
+       "default": 0.4,
+       "minimum": 0.05,
+       "maximum": 0.5
+      }
+     },
+     "x-solidcraft-icon": "icons/tool.svg"
+    },
+    "model_group": false
+   },
+   {
+    "name": "profile",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add profile cut",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "picks": {
+       "type": "array",
+       "title": "Shapes",
+       "description": "Click the shapes to cut round in the model. A click on lettering takes the whole text; hold Shift for one letter. With nothing picked, every shape of the kind below is cut.",
+       "x-solidcraft-selection": {
+        "version": 1,
+        "accept": [
+         "profile"
+        ]
+       }
+      },
+      "shapes": {
+       "type": "string",
+       "title": "Or cut every",
+       "oneOf": [
+        {
+         "const": "outlines",
+         "title": "Outline",
+         "x-solidcraft-icon": "icons/edge-outline.svg"
+        },
+        {
+         "const": "round holes",
+         "title": "Round hole",
+         "x-solidcraft-icon": "icons/edge-holes.svg"
+        },
+        {
+         "const": "inner shapes",
+         "title": "Shape inside an outline",
+         "x-solidcraft-icon": "icons/edge-inner.svg"
+        },
+        {
+         "const": "picked shapes",
+         "title": "The shapes picked",
+         "x-solidcraft-icon": "icons/edge-inner.svg"
+        }
+       ],
+       "default": "outlines"
+      },
+      "diameter": {
+       "type": "number",
+       "title": "Only holes of diameter",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "0 cuts every round hole in the sketch.",
+       "x-solidcraft-visible-when": {
+        "field": "shapes",
+        "eq": "round holes"
+       }
+      },
+      "bit": {
+       "type": "string",
+       "title": "End mill",
+       "description": "The tool that cuts.",
+       "x-solidcraft-choices": "hook"
+      },
+      "through": {
+       "type": "boolean",
+       "title": "Cut through the stock",
+       "default": true
+      },
+      "depth": {
+       "type": "number",
+       "title": "Depth",
+       "unit": "mm",
+       "minimum": 0.01,
+       "x-solidcraft-visible-when": {
+        "field": "through",
+        "eq": false
+       }
+      },
+      "side": {
+       "type": "string",
+       "title": "Side",
+       "oneOf": [
+        {
+         "const": "auto",
+         "title": "Auto: outside outlines, inside holes",
+         "x-solidcraft-icon": "icons/side-auto.svg"
+        },
+        {
+         "const": "outside",
+         "title": "Outside the line",
+         "x-solidcraft-icon": "icons/side-outside.svg"
+        },
+        {
+         "const": "inside",
+         "title": "Inside the line",
+         "x-solidcraft-icon": "icons/side-inside.svg"
+        }
+       ],
+       "default": "auto",
+       "description": "auto: outside an outline, inside a hole."
+      },
+      "tabs": {
+       "type": "integer",
+       "title": "Holding tabs",
+       "minimum": 0,
+       "maximum": 1000
+      },
+      "tab_width": {
+       "type": "number",
+       "title": "Tab width",
+       "default": 8,
+       "unit": "mm",
+       "minimum": 0.5,
+       "x-solidcraft-section": "Advanced",
+       "x-solidcraft-section-open": false
+      },
+      "tab_height": {
+       "type": "number",
+       "title": "Tab height",
+       "default": 3,
+       "unit": "mm",
+       "minimum": 0.1
+      },
+      "corners": {
+       "type": "string",
+       "title": "Inside corners",
+       "oneOf": [
+        {
+         "const": "as cut",
+         "title": "As cut",
+         "x-solidcraft-icon": "icons/corner-cut.svg"
+        },
+        {
+         "const": "dogbone",
+         "title": "Dogbone",
+         "x-solidcraft-icon": "icons/corner-dogbone.svg"
+        },
+        {
+         "const": "t-bone",
+         "title": "T-bone",
+         "x-solidcraft-icon": "icons/corner-tbone.svg"
+        }
+       ],
+       "default": "as cut",
+       "description": "A round tool leaves its own radius in a sharp inside corner, so a square-cornered part will not go in. dogbone: the tool also runs into each such corner, along its diagonal. t-bone: it runs in along the longer edge, cutting into the shorter wall only. Corners between straight edges only."
+      },
+      "face": {
+       "type": "string",
+       "title": "Cut from",
+       "enum": [
+        "top",
+        "bottom"
+       ],
+       "default": "top",
+       "description": "bottom: cut after the board is turned over (Stock: Turn over), from what was its underside. The drawing is still the design seen from above: the plugin mirrors it. The G-code for each side goes in its own files, -top and -bottom."
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": "",
+       "description": "Shown in the Operations table and in the G-code. Empty: named for what it cuts."
+      },
+      "sketch": {
+       "type": "string",
+       "title": "Sketch",
+       "default": "",
+       "description": "The sketch to cut when nothing is picked. Empty: the design's first sketch."
+      },
+      "tool": {
+       "type": "integer",
+       "title": "Tool number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      }
+     },
+     "x-solidcraft-icon": "icons/profile.svg",
+     "x-solidcraft-sections": "collapsible",
+     "x-solidcraft-submit-label": "Apply"
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "pocket",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add pocket",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "picks": {
+       "type": "array",
+       "title": "Shapes",
+       "description": "Click the shapes to clear in the model. The whole inside of each is cut to a flat floor, but for shapes standing in it. A click on lettering takes the whole text; hold Shift for one letter. With nothing picked, every shape of the kind below is cut.",
+       "x-solidcraft-selection": {
+        "version": 1,
+        "accept": [
+         "profile"
+        ]
+       }
+      },
+      "shapes": {
+       "type": "string",
+       "title": "Or clear every",
+       "oneOf": [
+        {
+         "const": "inner shapes",
+         "title": "Shape inside an outline",
+         "x-solidcraft-icon": "icons/carve-inner.svg"
+        },
+        {
+         "const": "round holes",
+         "title": "Round hole",
+         "x-solidcraft-icon": "icons/carve-holes.svg"
+        },
+        {
+         "const": "picked shapes",
+         "title": "The shapes picked",
+         "x-solidcraft-icon": "icons/carve-inner.svg"
+        }
+       ],
+       "default": "inner shapes"
+      },
+      "diameter": {
+       "type": "number",
+       "title": "Only holes of diameter",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "0 cuts every round hole in the sketch.",
+       "x-solidcraft-visible-when": {
+        "field": "shapes",
+        "eq": "round holes"
+       }
+      },
+      "bit": {
+       "type": "string",
+       "title": "Tool",
+       "description": "An end mill, or a bowl bit for a tray whose floor curves up into its wall.",
+       "x-solidcraft-choices": "hook"
+      },
+      "through": {
+       "type": "boolean",
+       "title": "Cut through the stock",
+       "default": false
+      },
+      "depth": {
+       "type": "number",
+       "title": "Depth",
+       "unit": "mm",
+       "minimum": 0.01,
+       "x-solidcraft-visible-when": {
+        "field": "through",
+        "eq": false
+       }
+      },
+      "rest_bit": {
+       "type": "string",
+       "title": "Finish its corners with",
+       "description": "A thinner tool that afterwards cuts only what the first could not reach: inside corners and narrow places. After a bowl bit: a thinner bowl bit with the same corner radius. In its own G-code file when files are split by tool.",
+       "x-solidcraft-choices": "hook",
+       "default": ""
+      },
+      "corners": {
+       "type": "string",
+       "title": "Inside corners",
+       "oneOf": [
+        {
+         "const": "as cut",
+         "title": "As cut",
+         "x-solidcraft-icon": "icons/corner-cut.svg"
+        },
+        {
+         "const": "dogbone",
+         "title": "Dogbone",
+         "x-solidcraft-icon": "icons/corner-dogbone.svg"
+        },
+        {
+         "const": "t-bone",
+         "title": "T-bone",
+         "x-solidcraft-icon": "icons/corner-tbone.svg"
+        }
+       ],
+       "default": "as cut",
+       "description": "A round tool leaves its own radius in a sharp inside corner, so a square-cornered part will not go in. dogbone: the tool also runs into each such corner, along its diagonal. t-bone: it runs in along the longer edge, cutting into the shorter wall only. Corners between straight edges only.",
+       "x-solidcraft-section": "Advanced",
+       "x-solidcraft-section-open": false
+      },
+      "face": {
+       "type": "string",
+       "title": "Cut from",
+       "enum": [
+        "top",
+        "bottom"
+       ],
+       "default": "top",
+       "description": "bottom: cut after the board is turned over (Stock: Turn over), from what was its underside. The drawing is still the design seen from above: the plugin mirrors it. The G-code for each side goes in its own files, -top and -bottom."
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": "",
+       "description": "Shown in the Operations table and in the G-code. Empty: named for what it cuts."
+      },
+      "sketch": {
+       "type": "string",
+       "title": "Sketch",
+       "default": "",
+       "description": "The sketch to cut when nothing is picked. Empty: the design's first sketch."
+      },
+      "tool": {
+       "type": "integer",
+       "title": "Tool number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      },
+      "rest_tool": {
+       "type": "integer",
+       "title": "Rest tool number",
+       "minimum": 0,
+       "maximum": 99,
+       "description": "For scripts, in place of rest_bit; 0 = none."
+      }
+     },
+     "x-solidcraft-icon": "icons/pocket.svg",
+     "x-solidcraft-sections": "collapsible",
+     "x-solidcraft-submit-label": "Apply"
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "drill",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add drilling",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "picks": {
+       "type": "array",
+       "title": "Holes",
+       "description": "Click the round holes to drill in the model. With nothing picked, every round hole of the diameter below is drilled.",
+       "x-solidcraft-selection": {
+        "version": 1,
+        "accept": [
+         "profile"
+        ]
+       }
+      },
+      "diameter": {
+       "type": "number",
+       "title": "Or every hole of diameter",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "0 drills every round hole in the sketch."
+      },
+      "bit": {
+       "type": "string",
+       "title": "End mill",
+       "description": "The tool that drills: the hole comes out as wide as it is.",
+       "x-solidcraft-choices": "hook"
+      },
+      "through": {
+       "type": "boolean",
+       "title": "Cut through the stock",
+       "default": true
+      },
+      "depth": {
+       "type": "number",
+       "title": "Depth",
+       "unit": "mm",
+       "minimum": 0.01,
+       "x-solidcraft-visible-when": {
+        "field": "through",
+        "eq": false
+       }
+      },
+      "face": {
+       "type": "string",
+       "title": "Cut from",
+       "enum": [
+        "top",
+        "bottom"
+       ],
+       "default": "top",
+       "description": "bottom: cut after the board is turned over (Stock: Turn over), from what was its underside. The drawing is still the design seen from above: the plugin mirrors it. The G-code for each side goes in its own files, -top and -bottom.",
+       "x-solidcraft-section": "Advanced",
+       "x-solidcraft-section-open": false
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": "",
+       "description": "Shown in the Operations table and in the G-code. Empty: named for what it cuts."
+      },
+      "sketch": {
+       "type": "string",
+       "title": "Sketch",
+       "default": "",
+       "description": "The sketch to cut when nothing is picked. Empty: the design's first sketch."
+      },
+      "shapes": {
+       "type": "string",
+       "title": "Cut",
+       "default": "round holes",
+       "enum": [
+        "round holes",
+        "picked shapes"
+       ]
+      },
+      "tool": {
+       "type": "integer",
+       "title": "Tool number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      }
+     },
+     "x-solidcraft-icon": "icons/drill.svg",
+     "x-solidcraft-sections": "collapsible",
+     "x-solidcraft-submit-label": "Apply"
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "vcarve",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add V-carve",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "picks": {
+       "type": "array",
+       "title": "Shapes",
+       "description": "Click the shapes to carve in the model. A click on lettering takes the whole text; hold Shift for one letter. With nothing picked, every shape of the kind below is carved.",
+       "x-solidcraft-selection": {
+        "version": 1,
+        "accept": [
+         "profile"
+        ]
+       }
+      },
+      "shapes": {
+       "type": "string",
+       "title": "Or carve every",
+       "oneOf": [
+        {
+         "const": "inner shapes",
+         "title": "Shape inside an outline",
+         "x-solidcraft-icon": "icons/carve-inner.svg"
+        },
+        {
+         "const": "round holes",
+         "title": "Round hole",
+         "x-solidcraft-icon": "icons/carve-holes.svg"
+        },
+        {
+         "const": "outlines",
+         "title": "Shape standing alone",
+         "x-solidcraft-icon": "icons/carve-outlines.svg"
+        },
+        {
+         "const": "picked shapes",
+         "title": "The shapes picked",
+         "x-solidcraft-icon": "icons/carve-inner.svg"
+        }
+       ],
+       "default": "inner shapes"
+      },
+      "diameter": {
+       "type": "number",
+       "title": "Only holes of diameter",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "0 cuts every round hole in the sketch.",
+       "x-solidcraft-visible-when": {
+        "field": "shapes",
+        "eq": "round holes"
+       }
+      },
+      "bit": {
+       "type": "string",
+       "title": "V-bit",
+       "description": "The bit that carves.",
+       "x-solidcraft-choices": "hook"
+      },
+      "depth": {
+       "type": "number",
+       "title": "Deepest cut",
+       "unit": "mm",
+       "minimum": 0.01,
+       "description": "How deep the bit's tip may go."
+      },
+      "wide": {
+       "type": "string",
+       "title": "Wide places",
+       "oneOf": [
+        {
+         "const": "v only",
+         "title": "V-bit only",
+         "x-solidcraft-icon": "icons/wide-v.svg"
+        },
+        {
+         "const": "flat bottom",
+         "title": "Flat bottom",
+         "x-solidcraft-icon": "icons/wide-flat.svg"
+        }
+       ],
+       "default": "v only",
+       "description": "Where a shape is wider than the bit carves at this depth. V-bit only: its edges are cut and its middle is left standing. Flat bottom: an end mill clears the middle first."
+      },
+      "clear_bit": {
+       "type": "string",
+       "title": "Clear the middle with",
+       "description": "The end mill that clears the flat bottom.",
+       "x-solidcraft-choices": "hook",
+       "x-solidcraft-visible-when": {
+        "field": "wide",
+        "eq": "flat bottom"
+       }
+      },
+      "start": {
+       "type": "number",
+       "title": "Start below the top",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "For carving into the floor of a pocket cut earlier: that pocket's depth. The deepest cut is measured from here.",
+       "x-solidcraft-section": "Advanced",
+       "x-solidcraft-section-open": false
+      },
+      "rest_bit": {
+       "type": "string",
+       "title": "Finish its corners with",
+       "description": "A thinner end mill that cuts only what the first could not reach of the flat bottom: its corners and narrow places.",
+       "x-solidcraft-choices": "hook",
+       "default": "",
+       "x-solidcraft-visible-when": {
+        "field": "wide",
+        "eq": "flat bottom"
+       }
+      },
+      "face": {
+       "type": "string",
+       "title": "Cut from",
+       "enum": [
+        "top",
+        "bottom"
+       ],
+       "default": "top",
+       "description": "bottom: cut after the board is turned over (Stock: Turn over), from what was its underside. The drawing is still the design seen from above: the plugin mirrors it. The G-code for each side goes in its own files, -top and -bottom."
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": "",
+       "description": "Shown in the Operations table and in the G-code. Empty: named for what it cuts."
+      },
+      "sketch": {
+       "type": "string",
+       "title": "Sketch",
+       "default": "",
+       "description": "The sketch to cut when nothing is picked. Empty: the design's first sketch."
+      },
+      "tool": {
+       "type": "integer",
+       "title": "V-bit number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      },
+      "clear_tool": {
+       "type": "integer",
+       "title": "Flat clearing tool number",
+       "minimum": 0,
+       "maximum": 99,
+       "description": "For scripts, in place of wide and clear_bit; 0 = none."
+      },
+      "rest_tool": {
+       "type": "integer",
+       "title": "Rest tool number",
+       "minimum": 0,
+       "maximum": 99,
+       "description": "For scripts, in place of rest_bit; 0 = none."
+      }
+     },
+     "x-solidcraft-icon": "icons/vcarve.svg",
+     "x-solidcraft-sections": "collapsible",
+     "x-solidcraft-submit-label": "Apply"
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "inlay",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add V-carve inlay",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "part": {
+       "type": "string",
+       "title": "Part",
+       "oneOf": [
+        {
+         "const": "pocket",
+         "title": "Pocket, in the board",
+         "x-solidcraft-icon": "icons/inlay-pocket.svg"
+        },
+        {
+         "const": "plug",
+         "title": "Plug that fills it",
+         "x-solidcraft-icon": "icons/inlay-plug.svg"
+        }
+       ],
+       "default": "pocket",
+       "description": "pocket: the shapes carved into the board. plug: the piece that fills them, carved from a board of its own as a mirror image, glued in face down and sawn or planed flush. The plug needs a job of its own: a copy of the design holding only the plug. Give both parts the same shapes, bit and three depths."
+      },
+      "picks": {
+       "type": "array",
+       "title": "Shapes",
+       "description": "Click the shapes to inlay in the model. A click on lettering takes the whole text; hold Shift for one letter. With nothing picked, every shape of the kind below is cut.",
+       "x-solidcraft-selection": {
+        "version": 1,
+        "accept": [
+         "profile"
+        ]
+       }
+      },
+      "shapes": {
+       "type": "string",
+       "title": "Or inlay every",
+       "oneOf": [
+        {
+         "const": "inner shapes",
+         "title": "Shape inside an outline",
+         "x-solidcraft-icon": "icons/carve-inner.svg"
+        },
+        {
+         "const": "round holes",
+         "title": "Round hole",
+         "x-solidcraft-icon": "icons/carve-holes.svg"
+        },
+        {
+         "const": "outlines",
+         "title": "Shape standing alone",
+         "x-solidcraft-icon": "icons/carve-outlines.svg"
+        },
+        {
+         "const": "picked shapes",
+         "title": "The shapes picked",
+         "x-solidcraft-icon": "icons/carve-inner.svg"
+        }
+       ],
+       "default": "inner shapes"
+      },
+      "diameter": {
+       "type": "number",
+       "title": "Only holes of diameter",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "0 cuts every round hole in the sketch.",
+       "x-solidcraft-visible-when": {
+        "field": "shapes",
+        "eq": "round holes"
+       }
+      },
+      "bit": {
+       "type": "string",
+       "title": "V-bit",
+       "description": "The bit that carves.",
+       "x-solidcraft-choices": "hook"
+      },
+      "clear_bit": {
+       "type": "string",
+       "title": "Clear the floor with",
+       "description": "An end mill that clears the flat floor. Needed unless every shape is thin enough for the V-bit alone. A thin one (1/8 in) gets into narrow places; one too thick to let the inlay seat is refused.",
+       "x-solidcraft-choices": "hook"
+      },
+      "depth": {
+       "type": "number",
+       "title": "Pocket depth",
+       "default": 5,
+       "unit": "mm",
+       "minimum": 0.01,
+       "description": "How deep the pocket's flat floor is."
+      },
+      "plug_start": {
+       "type": "number",
+       "title": "Plug goes in by",
+       "unit": "mm",
+       "minimum": 0.01,
+       "description": "How far the plug goes into the pocket. Less than the pocket's depth: the difference is the gap left under the plug for glue."
+      },
+      "plug_flat": {
+       "type": "number",
+       "title": "Plug stands clear by",
+       "default": 2.5,
+       "unit": "mm",
+       "minimum": 0.1,
+       "description": "The gap between the two boards when the plug is seated, where it is sawn off. The plug is cut this much deeper than its start depth."
+      },
+      "margin": {
+       "type": "number",
+       "title": "Plug border",
+       "default": 10,
+       "unit": "mm",
+       "minimum": 1,
+       "description": "The plug's board is cleared this far round the shapes.",
+       "x-solidcraft-visible-when": {
+        "field": "part",
+        "eq": "plug"
+       }
+      },
+      "rest_bit": {
+       "type": "string",
+       "title": "Finish its corners with",
+       "description": "A thinner end mill that, after the flat clearing tool, cuts only what that tool could not reach of the flat floor: its corners and narrow places.",
+       "x-solidcraft-choices": "hook",
+       "default": "",
+       "x-solidcraft-section": "Advanced",
+       "x-solidcraft-section-open": false
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": "",
+       "description": "Shown in the Operations table and in the G-code. Empty: named for what it cuts."
+      },
+      "sketch": {
+       "type": "string",
+       "title": "Sketch",
+       "default": "",
+       "description": "The sketch to cut when nothing is picked. Empty: the design's first sketch."
+      },
+      "tool": {
+       "type": "integer",
+       "title": "Tool number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      },
+      "clear_tool": {
+       "type": "integer",
+       "title": "Flat clearing tool number",
+       "minimum": 0,
+       "maximum": 99,
+       "description": "For scripts, in place of clear_bit; 0 = none."
+      },
+      "rest_tool": {
+       "type": "integer",
+       "title": "Rest tool number",
+       "minimum": 0,
+       "maximum": 99,
+       "description": "For scripts, in place of rest_bit; 0 = none."
+      }
+     },
+     "x-solidcraft-icon": "icons/inlay.svg",
+     "x-solidcraft-sections": "collapsible",
+     "x-solidcraft-submit-label": "Apply"
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "facing",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add facing",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "bit": {
+       "type": "string",
+       "title": "End mill",
+       "description": "An end mill, or better a wide surfacing bit.",
+       "x-solidcraft-choices": "hook"
+      },
+      "depth": {
+       "type": "number",
+       "title": "Take off",
+       "default": 1,
+       "unit": "mm",
+       "minimum": 0.01,
+       "description": "How much to take off the top of the whole stock, in passes of the tool's depth per pass. Operations after this one are cut from the new surface."
+      },
+      "direction": {
+       "type": "string",
+       "title": "Lines run",
+       "oneOf": [
+        {
+         "const": "along X",
+         "title": "Along X",
+         "x-solidcraft-icon": "icons/lines-x.svg"
+        },
+        {
+         "const": "along Y",
+         "title": "Along Y",
+         "x-solidcraft-icon": "icons/lines-y.svg"
+        }
+       ],
+       "default": "along X"
+      },
+      "outline": {
+       "type": "boolean",
+       "title": "Finish with a lap round the edge",
+       "default": true,
+       "description": "Leaves a clean edge where the faced area is part of a bigger board, such as a spoilboard. The tool's centre runs to the stock's edge, so the cut reaches a tool radius past it."
+      },
+      "stepover": {
+       "type": "number",
+       "title": "Stepover (fraction of diameter)",
+       "default": 0.5,
+       "minimum": 0.1,
+       "maximum": 0.9,
+       "x-solidcraft-section": "Advanced",
+       "x-solidcraft-section-open": false
+      },
+      "face": {
+       "type": "string",
+       "title": "Cut from",
+       "enum": [
+        "top",
+        "bottom"
+       ],
+       "default": "top",
+       "description": "bottom: cut after the board is turned over (Stock: Turn over), from what was its underside. The drawing is still the design seen from above: the plugin mirrors it. The G-code for each side goes in its own files, -top and -bottom."
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": "",
+       "description": "Shown in the Operations table and in the G-code. Empty: face the stock."
+      },
+      "tool": {
+       "type": "integer",
+       "title": "Tool number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      }
+     },
+     "x-solidcraft-icon": "icons/facing.svg",
+     "x-solidcraft-sections": "collapsible",
+     "x-solidcraft-submit-label": "Apply"
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "chamfer",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add chamfer",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "picks": {
+       "type": "array",
+       "title": "Shapes",
+       "description": "Click the shapes whose edge to break in the model. A click on lettering takes the whole text; hold Shift for one letter. With nothing picked, every shape of the kind below is cut.",
+       "x-solidcraft-selection": {
+        "version": 1,
+        "accept": [
+         "profile"
+        ]
+       }
+      },
+      "shapes": {
+       "type": "string",
+       "title": "Or the edge of every",
+       "oneOf": [
+        {
+         "const": "outlines",
+         "title": "Outline",
+         "x-solidcraft-icon": "icons/edge-outline.svg"
+        },
+        {
+         "const": "round holes",
+         "title": "Round hole",
+         "x-solidcraft-icon": "icons/edge-holes.svg"
+        },
+        {
+         "const": "inner shapes",
+         "title": "Shape inside an outline",
+         "x-solidcraft-icon": "icons/edge-inner.svg"
+        },
+        {
+         "const": "picked shapes",
+         "title": "The shapes picked",
+         "x-solidcraft-icon": "icons/edge-inner.svg"
+        }
+       ],
+       "default": "outlines"
+      },
+      "diameter": {
+       "type": "number",
+       "title": "Only holes of diameter",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "0 cuts every round hole in the sketch.",
+       "x-solidcraft-visible-when": {
+        "field": "shapes",
+        "eq": "round holes"
+       }
+      },
+      "bit": {
+       "type": "string",
+       "title": "Tool",
+       "description": "A V-bit cuts a slope. A roundover bit rounds the edge over by its own radius.",
+       "x-solidcraft-choices": "hook"
+      },
+      "width": {
+       "type": "number",
+       "title": "Chamfer width",
+       "default": 1,
+       "unit": "mm",
+       "minimum": 0.05,
+       "description": "How far in from the edge the chamfer reaches, seen from above. The depth follows from the bit's angle: a 90 degree bit cuts as deep as wide."
+      },
+      "side": {
+       "type": "string",
+       "title": "Side",
+       "oneOf": [
+        {
+         "const": "auto",
+         "title": "Auto: outside outlines, inside holes",
+         "x-solidcraft-icon": "icons/side-auto.svg"
+        },
+        {
+         "const": "outside",
+         "title": "Outside the line",
+         "x-solidcraft-icon": "icons/side-outside.svg"
+        },
+        {
+         "const": "inside",
+         "title": "Inside the line",
+         "x-solidcraft-icon": "icons/side-inside.svg"
+        }
+       ],
+       "default": "auto",
+       "description": "Which side of the line the tip runs on. auto: outside an outline, inside a hole."
+      },
+      "tip_offset": {
+       "type": "number",
+       "title": "Tip outside the edge",
+       "default": 0.5,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "The bit's tip does not cut cleanly, so it runs this far off the edge, on the side away from the part, and that much deeper. 0 runs the tip on the edge itself.",
+       "x-solidcraft-section": "Advanced",
+       "x-solidcraft-section-open": false
+      },
+      "face": {
+       "type": "string",
+       "title": "Cut from",
+       "enum": [
+        "top",
+        "bottom"
+       ],
+       "default": "top",
+       "description": "bottom: cut after the board is turned over (Stock: Turn over), from what was its underside. The drawing is still the design seen from above: the plugin mirrors it. The G-code for each side goes in its own files, -top and -bottom."
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": "",
+       "description": "Shown in the Operations table and in the G-code. Empty: named for what it cuts."
+      },
+      "sketch": {
+       "type": "string",
+       "title": "Sketch",
+       "default": "",
+       "description": "The sketch to cut when nothing is picked. Empty: the design's first sketch."
+      },
+      "tool": {
+       "type": "integer",
+       "title": "Tool number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      }
+     },
+     "x-solidcraft-icon": "icons/chamfer.svg",
+     "x-solidcraft-sections": "collapsible",
+     "x-solidcraft-submit-label": "Apply"
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "engrave",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add engraving",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "picks": {
+       "type": "array",
+       "title": "Lines and shapes",
+       "description": "Click lines and arcs to engrave along, or closed shapes to go round, in the model. A click on lettering takes the whole text; hold Shift for one letter. With nothing picked, everything of the kind below is engraved.",
+       "x-solidcraft-selection": {
+        "version": 1,
+        "accept": [
+         "profile",
+         "sketch_curve"
+        ]
+       }
+      },
+      "shapes": {
+       "type": "string",
+       "title": "Or along every",
+       "oneOf": [
+        {
+         "const": "open lines",
+         "title": "Line that closes no shape",
+         "x-solidcraft-icon": "icons/edge-lines.svg"
+        },
+        {
+         "const": "outlines",
+         "title": "Outline",
+         "x-solidcraft-icon": "icons/edge-outline.svg"
+        },
+        {
+         "const": "round holes",
+         "title": "Round hole",
+         "x-solidcraft-icon": "icons/edge-holes.svg"
+        },
+        {
+         "const": "inner shapes",
+         "title": "Shape inside an outline",
+         "x-solidcraft-icon": "icons/edge-inner.svg"
+        },
+        {
+         "const": "picked shapes",
+         "title": "The shapes picked",
+         "x-solidcraft-icon": "icons/edge-inner.svg"
+        }
+       ],
+       "default": "open lines"
+      },
+      "diameter": {
+       "type": "number",
+       "title": "Only holes of diameter",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "0 cuts every round hole in the sketch.",
+       "x-solidcraft-visible-when": {
+        "field": "shapes",
+        "eq": "round holes"
+       }
+      },
+      "bit": {
+       "type": "string",
+       "title": "Tool",
+       "description": "A V-bit for a fine line (as wide as it is deep, for a 90 degree bit twice as wide), an end mill for a groove of its own width, or a ball nose or bowl bit for a rounded one such as a juice groove.",
+       "x-solidcraft-choices": "hook"
+      },
+      "depth": {
+       "type": "number",
+       "title": "Depth",
+       "default": 0.5,
+       "unit": "mm",
+       "minimum": 0.01
+      },
+      "face": {
+       "type": "string",
+       "title": "Cut from",
+       "enum": [
+        "top",
+        "bottom"
+       ],
+       "default": "top",
+       "description": "bottom: cut after the board is turned over (Stock: Turn over), from what was its underside. The drawing is still the design seen from above: the plugin mirrors it. The G-code for each side goes in its own files, -top and -bottom.",
+       "x-solidcraft-section": "Advanced",
+       "x-solidcraft-section-open": false
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": "",
+       "description": "Shown in the Operations table and in the G-code. Empty: named for what it cuts."
+      },
+      "sketch": {
+       "type": "string",
+       "title": "Sketch",
+       "default": "",
+       "description": "The sketch to cut when nothing is picked. Empty: the design's first sketch."
+      },
+      "tool": {
+       "type": "integer",
+       "title": "Tool number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      }
+     },
+     "x-solidcraft-icon": "icons/engrave.svg",
+     "x-solidcraft-sections": "collapsible",
+     "x-solidcraft-submit-label": "Apply"
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "relief",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Add relief",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "pick_body": {
+       "type": "array",
+       "title": "Body",
+       "maxItems": 1,
+       "description": "Click the body whose upper surface is carved. Nothing picked: the first body. Its highest point is the top of the stock.",
+       "x-solidcraft-selection": {
+        "version": 1,
+        "accept": [
+         "body"
+        ]
+       }
+      },
+      "within": {
+       "type": "string",
+       "title": "Keep to",
+       "description": "A sketch whose closed shapes the carving keeps to; a shape inside a shape is left uncarved. Draw it on the XY plane or on the model's top.",
+       "x-solidcraft-choices": "hook",
+       "default": "none"
+      },
+      "boundary_edge": {
+       "type": "string",
+       "title": "At the boundary the tool stays",
+       "enum": [
+        "inside the line",
+        "on the line"
+       ],
+       "default": "inside the line",
+       "description": "Inside the line: nothing is cut beyond it. On the line: the tool's centre runs to it, so the carving is complete up to the line and the tool cuts half its width beyond."
+      },
+      "bit": {
+       "type": "string",
+       "title": "Carve with",
+       "description": "A ball nose, tapered or not. An end mill works but leaves steps on slopes.",
+       "x-solidcraft-choices": "hook"
+      },
+      "rough_bit": {
+       "type": "string",
+       "title": "Rough out with",
+       "description": "An end mill to take most of the wood off first, in depth levels. The same tool: the carving tool roughs for itself where the model is deeper than its depth per pass.",
+       "x-solidcraft-choices": "hook",
+       "default": ""
+      },
+      "stepover": {
+       "type": "number",
+       "title": "Stepover (fraction of diameter)",
+       "default": 0.1,
+       "minimum": 0.02,
+       "maximum": 0.5,
+       "description": "The spacing of the finishing passes; of a tapered ball nose, a fraction of its ball's diameter. Smaller leaves lower ridges and takes longer; Check shows the ridge height."
+      },
+      "direction": {
+       "type": "string",
+       "title": "Lines run",
+       "oneOf": [
+        {
+         "const": "along X",
+         "title": "Along X",
+         "x-solidcraft-icon": "icons/lines-x.svg"
+        },
+        {
+         "const": "along Y",
+         "title": "Along Y",
+         "x-solidcraft-icon": "icons/lines-y.svg"
+        }
+       ],
+       "default": "along X"
+      },
+      "depth": {
+       "type": "number",
+       "title": "Deepest cut (0 = the whole model)",
+       "default": 0,
+       "unit": "mm",
+       "minimum": 0,
+       "description": "How far below the top of the stock the tool goes. Anything of the model lower is left as a flat floor at this depth; round the model the carving goes down to it, below the model's widest point if it is lower. 0: down to the widest point."
+      },
+      "allowance": {
+       "type": "number",
+       "title": "Left on by roughing",
+       "default": 0.5,
+       "unit": "mm",
+       "minimum": 0,
+       "maximum": 5,
+       "description": "Roughing stays this far off the surface; the finishing pass takes it off.",
+       "x-solidcraft-section": "Advanced",
+       "x-solidcraft-section-open": false
+      },
+      "face": {
+       "type": "string",
+       "title": "Cut from",
+       "enum": [
+        "top",
+        "bottom"
+       ],
+       "default": "top",
+       "description": "bottom: cut after the board is turned over (Stock: Turn over), from what was its underside. The drawing is still the design seen from above: the plugin mirrors it. The G-code for each side goes in its own files, -top and -bottom."
+      },
+      "big_mesh": {
+       "type": "boolean",
+       "title": "Read big meshes in full",
+       "default": false,
+       "description": "For an imported model of more than 16,384 triangles. Needs a SolidCraft that hands meshes over in pages (pull request 30616). In any other, leave this off and carve a lighter copy made with Reduce Mesh."
+      },
+      "name": {
+       "type": "string",
+       "title": "Name",
+       "default": "",
+       "description": "Shown in the Operations table and in the G-code. Empty: relief."
+      },
+      "body": {
+       "type": "string",
+       "title": "Body",
+       "description": "For scripts, in place of pick_body. The body whose upper surface is carved, by its name in the design. Empty: the first body. Its highest point is the top of the stock."
+      },
+      "boundary": {
+       "type": "string",
+       "title": "Boundary sketch",
+       "description": "For scripts, in place of within. A sketch whose closed shapes the carving keeps to; a shape inside a shape is left uncarved. Draw it on the XY plane or on the model's top. Empty: the whole model. To take a boundary away again, type none."
+      },
+      "tool": {
+       "type": "integer",
+       "title": "Tool number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      },
+      "rough_tool": {
+       "type": "integer",
+       "title": "Roughing tool number",
+       "minimum": 0,
+       "maximum": 99,
+       "description": "For scripts, in place of rough_bit; 0 = none."
+      }
+     },
+     "x-solidcraft-icon": "icons/relief.svg",
+     "x-solidcraft-sections": "collapsible",
+     "x-solidcraft-submit-label": "Apply",
+     "x-solidcraft-preview": false
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "parts",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Parts from bodies",
+     "type": "object",
+     "additionalProperties": true,
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "bodies": {
+       "type": "array",
+       "title": "Panels",
+       "items": {
+        "type": "string"
+       },
+       "description": "The bodies to cut, each a flat panel: pick them in the model. None picked: every body shown. Each is laid flat and gets its operations: recesses, holes and slots, then its cut-out. A body that already has operations gets them afresh."
+      },
+      "bit": {
+       "type": "string",
+       "title": "End mill",
+       "description": "The tool that cuts the panels.",
+       "x-solidcraft-choices": "hook"
+      },
+      "tabs": {
+       "type": "integer",
+       "title": "Holding tabs on each cut-out",
+       "default": 4,
+       "minimum": 0,
+       "maximum": 1000
+      },
+      "tab_width": {
+       "type": "number",
+       "title": "Tab width",
+       "default": 8,
+       "unit": "mm",
+       "minimum": 0.5
+      },
+      "tab_height": {
+       "type": "number",
+       "title": "Tab height",
+       "default": 3,
+       "unit": "mm",
+       "minimum": 0.1
+      },
+      "corners": {
+       "type": "string",
+       "title": "Inside corners",
+       "oneOf": [
+        {
+         "const": "as cut",
+         "title": "As cut",
+         "x-solidcraft-icon": "icons/corner-cut.svg"
+        },
+        {
+         "const": "dogbone",
+         "title": "Dogbone",
+         "x-solidcraft-icon": "icons/corner-dogbone.svg"
+        },
+        {
+         "const": "t-bone",
+         "title": "T-bone",
+         "x-solidcraft-icon": "icons/corner-tbone.svg"
+        }
+       ],
+       "default": "dogbone",
+       "description": "A round tool leaves its own radius in a sharp inside corner, so a square tab will not go into its slot. dogbone: the tool also runs into each such corner, along its diagonal. t-bone: it runs in along the longer edge."
+      },
+      "tool": {
+       "type": "integer",
+       "title": "Tool number",
+       "minimum": 1,
+       "maximum": 99,
+       "description": "For scripts, in place of bit."
+      }
+     },
+     "x-solidcraft-icon": "icons/parts.svg",
+     "x-solidcraft-submit-label": "Apply",
+     "x-solidcraft-preview": false
+    },
+    "model_group": false,
+    "dialog_hook": true
+   },
+   {
+    "name": "refresh",
+    "effect": "read",
+    "input_schema": {
+     "type": "object",
+     "properties": {},
+     "title": "Show the CAM panel",
+     "x-solidcraft-icon": "icons/cam.svg",
+     "x-solidcraft-dialog": false
+    }
+   },
+   {
+    "name": "edit-setup",
+    "effect": "read",
+    "input_schema": {
+     "type": "object",
+     "properties": {},
+     "title": "Stock and machine",
+     "x-solidcraft-dialog": false,
+     "x-solidcraft-icon": "icons/stock.svg"
+    }
+   },
+   {
+    "name": "edit-row",
+    "effect": "read",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "remove-op",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "move-up",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "move-down",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "remove-tool",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "import-job",
+    "effect": "edit",
+    "host_ui": false,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "job": {
+       "type": "object",
+       "description": "A stored job, as storage.get returns it in document; for designs whose job was made by sccam-cam, this plugin's id up to 0.50."
+      },
+      "replace": {
+       "type": "boolean",
+       "default": false,
+       "description": "Replace the job of a design that already has operations."
+      }
+     },
+     "required": ["job"]
+    }
+   },
+   {
+    "name": "save-tools",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "forget-tool",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "library-tools",
+    "effect": "edit",
+    "input_schema": {
+     "title": "Tools from the library",
+     "type": "object",
+     "x-solidcraft-field-order": "declared",
+     "properties": {
+      "file": {
+       "type": "string",
+       "title": "CarveCo file (optional)",
+       "default": "",
+       "description": "Leave empty to add your library's tools to this design. Or name a CarveCo .tdb file you have copied into the G-code folder: its end mills, ball noses (tapered too), bowl bits, roundover bits and V-bits go into the library in mm first."
+      },
+      "only": {
+       "type": "string",
+       "title": "Only CarveCo tools matching",
+       "default": "",
+       "description": "Words from the tools' names or groups, such as: hardwood 1/4. Every word must match. Leave empty for all of the file's tools."
+      },
+      "choose": {
+       "type": "boolean",
+       "title": "Choose from a list",
+       "default": true,
+       "description": "On: the file's tools are listed in the CarveCo tools panel, where you select the ones you want and press Add selected. Off: every tool that matches comes in at once; tools are numbered 1 to 99, so a whole catalogue is refused."
+      }
+     }
+    }
+   },
+   {
+    "name": "check",
+    "effect": "read",
+    "input_schema": {
+     "type": "object",
+     "properties": {},
+     "title": "Check the job",
+     "x-solidcraft-dialog": false,
+     "x-solidcraft-icon": "icons/check.svg"
+    }
+   },
+   {
+    "name": "toolpath",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "properties": {},
+     "title": "Show the toolpath",
+     "x-solidcraft-dialog": false,
+     "x-solidcraft-icon": "icons/toolpath.svg"
+    }
+   },
+   {
+    "name": "write",
+    "effect": "edit",
+    "job": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {},
+     "title": "Write G-code",
+     "x-solidcraft-dialog": false,
+     "x-solidcraft-icon": "icons/write.svg"
+    }
+   }
+  ],
+  "ui": {
+   "ui_version": 1,
+   "panels": [
+    {
+     "id": "cam",
+     "title": "CNC job",
+     "zones": [
+      "right",
+      "bottom"
+     ],
+     "layout": {
+      "root": 0,
+      "nodes": [
+       {
+        "widget": {
+         "group": [
+          1,
+          2
+         ]
+        }
+       },
+       {
+        "widget": {
+         "toolbar": [
+          {
+           "label": "Refresh",
+           "icon": "refresh",
+           "entry": "refresh"
+          },
+          {
+           "label": "Stock",
+           "icon": "box",
+           "entry": "edit-setup"
+          },
+          {
+           "label": "Check",
+           "icon": "render_check",
+           "entry": "check"
+          },
+          {
+           "label": "Show path",
+           "icon": "eye",
+           "entry": "toolpath"
+          },
+          {
+           "label": "Write G-code",
+           "icon": "export",
+           "entry": "write"
+          }
+         ]
+        }
+       },
+       {
+        "widget": {
+         "tabs": [
+          {
+           "label": "Job",
+           "child": 3
+          },
+          {
+           "label": "Operations",
+           "child": 4
+          },
+          {
+           "label": "Tools",
+           "child": 5
+          }
+         ]
+        }
+       },
+       {
+        "widget": {
+         "group": [
+          6,
+          7
+         ]
+        }
+       },
+       {
+        "widget": {
+         "group": [
+          8,
+          9,
+          10
+         ]
+        }
+       },
+       {
+        "widget": {
+         "group": [
+          11,
+          12,
+          13
+         ]
+        }
+       },
+       {
+        "widget": {
+         "table": {
+          "bind": "/status",
+          "row_id": "id",
+          "columns": [
+           {
+            "key": "item",
+            "label": "Job",
+            "unit": null
+           },
+           {
+            "key": "value",
+            "label": "Setting",
+            "unit": null
+           }
+          ],
+          "select": "none",
+          "on_select": null,
+          "on_edit": null
+         }
+        }
+       },
+       {
+        "widget": {
+         "table": {
+          "bind": "/notes",
+          "row_id": "id",
+          "columns": [
+           {
+            "key": "line",
+            "label": "Warnings",
+            "unit": null
+           }
+          ],
+          "select": "none",
+          "on_select": null,
+          "on_edit": null
+         }
+        }
+       },
+       {
+        "widget": {
+         "text": "Add cuts from CAM in the ribbon; From bodies makes them for panels. Double-click one to change it."
+        }
+       },
+       {
+        "widget": {
+         "toolbar": [
+          {
+           "label": "Up",
+           "icon": "icons/up.svg",
+           "entry": "move-up"
+          },
+          {
+           "label": "Down",
+           "icon": "icons/down.svg",
+           "entry": "move-down"
+          },
+          {
+           "label": "Remove",
+           "icon": "delete",
+           "entry": "remove-op"
+          },
+          {
+           "label": "From bodies",
+           "icon": null,
+           "entry": "parts"
+          }
+         ]
+        }
+       },
+       {
+        "widget": {
+         "table": {
+          "bind": "/ops",
+          "row_id": "id",
+          "columns": [
+           {
+            "key": "name",
+            "label": "Operation",
+            "unit": null
+           },
+           {
+            "key": "type",
+            "label": "Type",
+            "unit": null
+           },
+           {
+            "key": "shapes",
+            "label": "Cuts",
+            "unit": null
+           },
+           {
+            "key": "tool",
+            "label": "Tool",
+            "unit": null
+           },
+           {
+            "key": "depth",
+            "label": "Depth",
+            "unit": null
+           }
+          ],
+          "select": "single",
+          "on_select": null,
+          "on_edit": "edit-row"
+         }
+        }
+       },
+       {
+        "widget": {
+         "text": "Add tools from CAM in the ribbon. Double-click one to change it."
+        }
+       },
+       {
+        "widget": {
+         "toolbar": [
+          {
+           "label": "Remove",
+           "icon": "delete",
+           "entry": "remove-tool"
+          },
+          {
+           "label": "Save to library",
+           "icon": "save",
+           "entry": "save-tools"
+          },
+          {
+           "label": "From library",
+           "icon": "library",
+           "entry": "library-tools"
+          },
+          {
+           "label": "Forget",
+           "icon": "eraser",
+           "entry": "forget-tool"
+          }
+         ]
+        }
+       },
+       {
+        "widget": {
+         "table": {
+          "bind": "/tools",
+          "row_id": "id",
+          "columns": [
+           {
+            "key": "name",
+            "label": "Tool",
+            "unit": null
+           },
+           {
+            "key": "size",
+            "label": "Size",
+            "unit": null
+           },
+           {
+            "key": "feed",
+            "label": "Feed / plunge",
+            "unit": null
+           },
+           {
+            "key": "library",
+            "label": "Library",
+            "unit": null
+           }
+          ],
+          "select": "single",
+          "on_select": null,
+          "on_edit": "edit-row"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "carveco",
+     "title": "CarveCo tools",
+     "zones": [
+      "bottom",
+      "right"
+     ],
+     "initially_visible": false,
+     "layout": {
+      "root": 0,
+      "nodes": [
+       {
+        "widget": {
+         "group": [
+          1,
+          2,
+          3
+         ]
+        }
+       },
+       {
+        "widget": {
+         "text": "Click each tool you want, or a group for all of it; click again to undo. Double-click a group to open or close it. Add selected puts the tools in your library and this design."
+        }
+       },
+       {
+        "widget": {
+         "toolbar": [
+          {
+           "label": "Add selected",
+           "icon": "library",
+           "entry": "library-tools"
+          }
+         ]
+        }
+       },
+       {
+        "widget": {
+         "table": {
+          "bind": "/tools",
+          "row_id": "id",
+          "columns": [
+           {
+            "key": "name",
+            "label": "Tool",
+            "unit": null
+           },
+           {
+            "key": "what",
+            "label": "Size and type",
+            "unit": null
+           },
+           {
+            "key": "note",
+            "label": "Note",
+            "unit": null
+           }
+          ],
+          "select": "multi",
+          "on_select": null,
+          "on_edit": "library-tools"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "workspaces": []
+  },
+  "limits": {
+   "fuel": 100000000000,
+   "memory_mib": 128,
+   "deadline_ms": 30000
+  },
+  "ribbon_groups": [
+   {
+    "label": "CAM",
+    "icon": "icons/cam.svg",
+    "entries": [
+     "refresh",
+     "edit-setup",
+     "tool",
+     "-",
+     "profile",
+     "pocket",
+     "drill",
+     "vcarve",
+     "facing",
+     "chamfer",
+     "engrave",
+     "relief",
+     "inlay",
+     "parts",
+     "-",
+     "check",
+     "toolpath",
+     "write"
+    ]
+   }
+  ]
+ }
+}

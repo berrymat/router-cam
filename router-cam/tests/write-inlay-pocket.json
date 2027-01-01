@@ -1,0 +1,21 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "inlay-pocket-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "inlay-pocket-1-T2.nc",
+     "inlay-pocket-2-T3.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/inlay-pocket-1-T2.nc",
+   "gcode/inlay-pocket-2-T3.nc",
+   "gcode/inlay-pocket.svg",
+   "gcode/inlay-pocket-cut.png"
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "entry": "pocket",
+ "params": {
+  "depth": 40
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "Cut through"
+ }
+}

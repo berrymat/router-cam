@@ -1,0 +1,14 @@
+{
+ "entry": "tool",
+ "params": {
+  "number": 5,
+  "kind": "tapered ball nose",
+  "diameter": 3,
+  "tip_radius": 2
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "wider above its tip"
+ }
+}

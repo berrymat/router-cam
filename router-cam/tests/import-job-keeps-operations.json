@@ -1,0 +1,139 @@
+{
+ "entry": "import-job",
+ "params": {
+  "job": {
+   "last_id": {
+    "op": 4,
+    "t": 3
+   },
+   "ops": [
+    {
+     "depth": 6.0,
+     "diameter": 6.0,
+     "face": "top",
+     "id": "op1",
+     "name": "corner holes",
+     "shapes": "round holes",
+     "sketch": "PlateProfile",
+     "through": true,
+     "tool": 1,
+     "type": "drill"
+    },
+    {
+     "corners": "as cut",
+     "depth": 6.0,
+     "diameter": 0.0,
+     "face": "top",
+     "id": "op2",
+     "name": "pocket",
+     "rest_tool": 0,
+     "shapes": "inner shapes",
+     "sketch": "PlateProfile",
+     "through": false,
+     "tool": 1,
+     "type": "pocket"
+    },
+    {
+     "corners": "as cut",
+     "depth": 6.0,
+     "diameter": 30.0,
+     "face": "top",
+     "id": "op3",
+     "name": "bore",
+     "shapes": "round holes",
+     "side": "auto",
+     "sketch": "PlateProfile",
+     "tab_height": 3.0,
+     "tab_width": 4.0,
+     "tabs": 3,
+     "through": true,
+     "tool": 2,
+     "type": "profile"
+    },
+    {
+     "corners": "as cut",
+     "depth": 6.0,
+     "diameter": 0.0,
+     "face": "top",
+     "id": "op4",
+     "name": "cut out",
+     "shapes": "outlines",
+     "side": "auto",
+     "sketch": "PlateProfile",
+     "tab_height": 3.0,
+     "tab_width": 8.0,
+     "tabs": 4,
+     "through": true,
+     "tool": 1,
+     "type": "profile"
+    }
+   ],
+   "stock": {
+    "arcs": true,
+    "atc": false,
+    "file": "plate.nc",
+    "fit_clearance": 0.1,
+    "flip": "left to right",
+    "length": 0.0,
+    "machine": "none",
+    "origin": "sketch origin",
+    "overcut": 0.3,
+    "pin_depth": 10.0,
+    "pin_tool": 0,
+    "place": "centred on the drawing",
+    "safe_z": 10.0,
+    "split_tools": true,
+    "thickness": 18.0,
+    "travel_x": 0.0,
+    "travel_y": 0.0,
+    "travel_z": 0.0,
+    "width": 0.0,
+    "z_zero": "top of the stock"
+   },
+   "tools": [
+    {
+     "diameter": 6.0,
+     "feed": 2500.0,
+     "id": "t1",
+     "name": "6 mm end mill",
+     "number": 1,
+     "plunge": 1500.0,
+     "rpm": 18000,
+     "stepdown": 2.5,
+     "stepover": 0.4
+    },
+    {
+     "angle": 60.0,
+     "diameter": 3.175,
+     "feed": 1200.0,
+     "id": "t2",
+     "kind": "end mill",
+     "name": "1/8 in end mill",
+     "number": 2,
+     "plunge": 400.0,
+     "rpm": 18000,
+     "stepdown": 1.5,
+     "stepover": 0.4
+    },
+    {
+     "angle": 60.0,
+     "diameter": 12.7,
+     "feed": 1000.0,
+     "id": "t3",
+     "kind": "v-bit",
+     "name": "12.7 mm V-bit",
+     "number": 3,
+     "plunge": 400.0,
+     "rpm": 18000,
+     "stepdown": 2.0,
+     "stepover": 0.4
+    }
+   ]
+  }
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "already has a job with 4 operations"
+ }
+}

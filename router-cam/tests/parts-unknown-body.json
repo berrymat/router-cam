@@ -1,0 +1,13 @@
+{
+ "entry": "parts",
+ "params": {
+  "bodies": [
+   "Lid"
+  ]
+ },
+ "design": "panels.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "no body named Lid"
+ }
+}

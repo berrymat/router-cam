@@ -1,0 +1,31 @@
+{
+ "entry": "toolpath",
+ "params": {},
+ "design": "panels-sheets-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "sketch": "Toolpath",
+    "sheets": [
+     {
+      "bodies": [
+       "Base"
+      ],
+      "files": [
+       "sheets-sheet1.nc"
+      ]
+     },
+     {
+      "bodies": [
+       "Upright",
+       "Shelf"
+      ],
+      "files": [
+       "sheets-sheet2.nc"
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

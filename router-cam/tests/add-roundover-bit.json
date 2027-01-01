@@ -1,0 +1,17 @@
+{
+ "entry": "tool",
+ "params": {
+  "number": 5,
+  "kind": "roundover bit",
+  "diameter": 12.7,
+  "round_radius": 6.35
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "tool 5"
+   }
+  }
+ }
+}

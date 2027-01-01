@@ -1,0 +1,11 @@
+{
+  "entry": "parts",
+  "params": {
+    "bit": "9"
+  },
+  "design": "panels.sc",
+  "expect": {
+    "error": "any",
+    "message": "bit"
+  }
+}

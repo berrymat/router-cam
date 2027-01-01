@@ -1,0 +1,12 @@
+{
+ "entry": "chamfer",
+ "params": {
+  "tool": 3,
+  "width": 8
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "needs a bit at least 17 mm wide"
+ }
+}

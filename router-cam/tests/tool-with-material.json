@@ -1,0 +1,18 @@
+{
+ "entry": "tool",
+ "params": {
+  "number": 5,
+  "diameter": 6,
+  "material": "hardwood",
+  "feed": 9999
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "tools": 4,
+    "did": "tool 5: hardwood starting point, feed 1750, plunge 750 mm/min, 1.8 mm per pass, 18000 rpm; try it on scrap first"
+   }
+  }
+ }
+}

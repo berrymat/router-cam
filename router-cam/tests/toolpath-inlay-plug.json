@@ -1,0 +1,12 @@
+{
+ "entry": "toolpath",
+ "params": {},
+ "design": "inlay-plug-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "sketch": "Toolpath"
+   }
+  }
+ }
+}

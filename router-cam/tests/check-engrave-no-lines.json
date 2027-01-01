@@ -1,0 +1,12 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "no-lines-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": false
+   }
+  }
+ }
+}

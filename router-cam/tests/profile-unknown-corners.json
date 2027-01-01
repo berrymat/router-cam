@@ -1,0 +1,11 @@
+{
+ "entry": "profile",
+ "params": {
+  "corners": "round"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "must be one of"
+ }
+}

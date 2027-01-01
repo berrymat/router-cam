@@ -1,0 +1,28 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "setup-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": true,
+    "ops": 4,
+    "limits": {
+     "bounds": [
+      0,
+      0,
+      220,
+      140
+     ],
+     "margin": 3.05,
+     "top": 18,
+     "travel": [
+      838,
+      838,
+      160
+     ]
+    }
+   }
+  }
+ }
+}

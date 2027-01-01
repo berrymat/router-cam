@@ -1,0 +1,20 @@
+{
+ "entry": "vcarve",
+ "params": {
+  "name": "panel",
+  "bit": "3",
+  "depth": 3,
+  "wide": "flat bottom",
+  "clear_bit": "1",
+  "rest_bit": "2"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 5,
+    "did": "panel"
+   }
+  }
+ }
+}

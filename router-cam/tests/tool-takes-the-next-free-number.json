@@ -1,0 +1,15 @@
+{
+ "entry": "tool",
+ "params": {
+  "diameter": 3
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "tool 4",
+    "tools": 4
+   }
+  }
+ }
+}

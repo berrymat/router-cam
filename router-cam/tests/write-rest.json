@@ -1,0 +1,23 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "rest-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "rest-1-T1.nc",
+     "rest-2-T2.nc",
+     "rest-3-T1.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/rest-1-T1.nc",
+   "gcode/rest-2-T2.nc",
+   "gcode/rest-3-T1.nc",
+   "gcode/rest.svg",
+   "gcode/rest-cut.png"
+  ]
+ }
+}

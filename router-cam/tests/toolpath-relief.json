@@ -1,0 +1,12 @@
+{
+ "entry": "toolpath",
+ "params": {},
+ "design": "relief-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "sketch": "Toolpath"
+   }
+  }
+ }
+}

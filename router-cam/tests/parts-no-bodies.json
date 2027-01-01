@@ -1,0 +1,9 @@
+{
+ "entry": "parts",
+ "params": {},
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "no body to make parts from"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "entry": "setup",
+ "params": {
+  "machine": "custom",
+  "travel_x": 800
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "travel in X, Y and Z"
+ }
+}

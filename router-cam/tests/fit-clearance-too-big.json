@@ -1,0 +1,11 @@
+{
+ "entry": "setup",
+ "params": {
+  "fit_clearance": 3
+ },
+ "design": "panels-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "must be at most 2"
+ }
+}

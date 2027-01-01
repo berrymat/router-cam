@@ -1,0 +1,15 @@
+{
+ "entry": "move-up",
+ "params": {
+  "row": "op4"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 4,
+    "did": "moved up"
+   }
+  }
+ }
+}

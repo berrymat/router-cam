@@ -1,0 +1,31 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "bead-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": true,
+    "ops": 2,
+    "sheets": [
+     {
+      "label": "top",
+      "side": "top",
+      "files": [
+       "bead-top-1-T1.nc",
+       "bead-top-2-T2.nc"
+      ]
+     },
+     {
+      "label": "bottom",
+      "side": "bottom",
+      "files": [
+       "bead-bottom-1-T1.nc",
+       "bead-bottom-2-T2.nc"
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

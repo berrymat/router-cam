@@ -1,0 +1,21 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "inlay-plug-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "inlay-plug-1-T2.nc",
+     "inlay-plug-2-T3.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/inlay-plug-1-T2.nc",
+   "gcode/inlay-plug-2-T3.nc",
+   "gcode/inlay-plug.svg",
+   "gcode/inlay-plug-cut.png"
+  ]
+ }
+}

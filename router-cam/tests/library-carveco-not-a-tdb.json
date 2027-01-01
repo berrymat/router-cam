@@ -1,0 +1,21 @@
+{
+ "entry": "library-tools",
+ "params": {
+  "file": "not-a-database.tdb"
+ },
+ "design": "sign-job.sc",
+ "grants": {
+  "folders": [
+   {
+    "name": "gcode",
+    "read": true,
+    "write": true,
+    "from": "carveco"
+   }
+  ]
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "not a CarveCo tool database"
+ }
+}

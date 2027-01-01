@@ -1,0 +1,16 @@
+{
+ "entry": "pocket",
+ "params": {
+  "depth": 4,
+  "corners": "dogbone"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 5,
+    "did": "pocket inner shapes"
+   }
+  }
+ }
+}

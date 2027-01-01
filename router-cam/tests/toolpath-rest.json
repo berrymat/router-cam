@@ -1,0 +1,12 @@
+{
+ "entry": "toolpath",
+ "params": {},
+ "design": "rest-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "sketch": "Toolpath"
+   }
+  }
+ }
+}

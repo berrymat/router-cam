@@ -1,0 +1,24 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "panels-sheets-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "sheets-sheet1.nc",
+     "sheets-sheet2.nc"
+    ],
+    "pictures": [
+     "sheets-sheet1.svg",
+     "sheets-sheet2.svg"
+    ],
+    "cut_pictures": [
+     "sheets-sheet1-cut.png",
+     "sheets-sheet2-cut.png"
+    ],
+    "ops": 7
+   }
+  }
+ }
+}

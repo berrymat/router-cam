@@ -1,0 +1,10 @@
+{
+ "entry": "setup",
+ "params": {
+  "origin": "middle"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "must be one of"
+ }
+}

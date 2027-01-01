@@ -1,0 +1,16 @@
+{
+ "entry": "chamfer",
+ "params": {
+  "tool": 3,
+  "width": 1.5
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 5,
+    "did": "chamfer outlines"
+   }
+  }
+ }
+}

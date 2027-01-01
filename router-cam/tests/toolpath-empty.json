@@ -1,0 +1,8 @@
+{
+ "entry": "toolpath",
+ "params": {},
+ "expect": {
+  "error": "unsupported",
+  "message": "no operations"
+ }
+}

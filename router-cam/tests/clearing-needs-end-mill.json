@@ -1,0 +1,12 @@
+{
+ "entry": "vcarve",
+ "params": {
+  "tool": 3,
+  "clear_tool": 3
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "flat clearing needs an end mill"
+ }
+}

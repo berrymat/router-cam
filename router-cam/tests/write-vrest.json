@@ -1,0 +1,23 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "vrest-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "vrest-1-T1.nc",
+     "vrest-2-T2.nc",
+     "vrest-3-T3.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/vrest-1-T1.nc",
+   "gcode/vrest-2-T2.nc",
+   "gcode/vrest-3-T3.nc",
+   "gcode/vrest.svg",
+   "gcode/vrest-cut.png"
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "entry": "chamfer",
+ "params": {
+  "tool": 3
+ },
+ "design": "rounded-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "round over outlines"
+   }
+  }
+ }
+}

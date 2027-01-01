@@ -1,0 +1,10 @@
+{
+ "entry": "setup",
+ "params": {
+  "file": "notes.txt"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": ".nc or .ngc"
+ }
+}

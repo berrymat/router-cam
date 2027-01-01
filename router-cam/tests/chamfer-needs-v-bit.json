@@ -1,0 +1,11 @@
+{
+ "entry": "chamfer",
+ "params": {
+  "tool": 1
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "needs a V-bit"
+ }
+}

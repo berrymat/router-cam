@@ -1,0 +1,18 @@
+{
+ "entry": "tool",
+ "params": {
+  "number": 5,
+  "kind": "tapered ball nose",
+  "diameter": 6.35,
+  "tip_radius": 0.5,
+  "taper": 4.82
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "tool 5"
+   }
+  }
+ }
+}

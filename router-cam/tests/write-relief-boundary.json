@@ -1,0 +1,21 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "relief-edge-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "edge-1-T1.nc",
+     "edge-2-T2.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/edge-1-T1.nc",
+   "gcode/edge-2-T2.nc",
+   "gcode/edge.svg",
+   "gcode/edge-cut.png"
+  ]
+ }
+}

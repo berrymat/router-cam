@@ -1,0 +1,11 @@
+{
+ "entry": "engrave",
+ "params": {
+  "depth": 30
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "more than the 18 mm stock"
+ }
+}

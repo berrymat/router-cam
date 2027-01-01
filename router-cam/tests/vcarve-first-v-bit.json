@@ -1,0 +1,15 @@
+{
+ "entry": "vcarve",
+ "params": {
+  "name": "letters again"
+ },
+ "design": "sign-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 3,
+    "did": "letters again"
+   }
+  }
+ }
+}

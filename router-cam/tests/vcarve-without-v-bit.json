@@ -1,0 +1,8 @@
+{
+ "entry": "vcarve",
+ "params": {},
+ "expect": {
+  "error": "invalid_input",
+  "message": "add a V-bit first"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "entry": "pocket",
+ "params": {
+  "id": "op2",
+  "depth": 3
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 4,
+    "did": "pocket"
+   }
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "entry": "library-tools",
+ "params": {
+  "panel": "cam",
+  "event": "click"
+ },
+ "design": "sign-job.sc",
+ "expect": {
+  "error": "any",
+  "message": "interactive_required"
+ }
+}

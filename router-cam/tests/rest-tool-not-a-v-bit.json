@@ -1,0 +1,12 @@
+{
+ "entry": "pocket",
+ "params": {
+  "depth": 4,
+  "rest_tool": 3
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "rest cuts need an end mill"
+ }
+}

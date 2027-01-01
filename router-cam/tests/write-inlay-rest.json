@@ -1,0 +1,23 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "inlay-rest-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "inlay-rest-1-T1.nc",
+     "inlay-rest-2-T2.nc",
+     "inlay-rest-3-T3.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/inlay-rest-1-T1.nc",
+   "gcode/inlay-rest-2-T2.nc",
+   "gcode/inlay-rest-3-T3.nc",
+   "gcode/inlay-rest.svg",
+   "gcode/inlay-rest-cut.png"
+  ]
+ }
+}

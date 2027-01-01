@@ -1,0 +1,14 @@
+{
+ "entry": "relief",
+ "params": {
+  "name": "dome"
+ },
+ "design": "relief-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "dome"
+   }
+  }
+ }
+}

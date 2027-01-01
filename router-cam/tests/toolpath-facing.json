@@ -1,0 +1,12 @@
+{
+ "entry": "toolpath",
+ "params": {},
+ "design": "facing-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "sketch": "Toolpath"
+   }
+  }
+ }
+}

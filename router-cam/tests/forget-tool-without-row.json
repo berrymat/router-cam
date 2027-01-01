@@ -1,0 +1,9 @@
+{
+ "entry": "forget-tool",
+ "params": {},
+ "design": "sign-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "select a tool"
+ }
+}

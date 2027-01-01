@@ -1,0 +1,25 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "tool_changes": 2,
+    "picture": "plate.svg",
+    "files": [
+     "plate-1-T1.nc",
+     "plate-2-T2.nc",
+     "plate-3-T1.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/plate-1-T1.nc",
+   "gcode/plate-2-T2.nc",
+   "gcode/plate-3-T1.nc",
+   "gcode/plate.svg",
+   "gcode/plate-cut.png"
+  ]
+ }
+}

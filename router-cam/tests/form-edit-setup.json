@@ -1,0 +1,9 @@
+{
+ "entry": "edit-setup",
+ "params": {},
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "any",
+  "message": "interactive_required"
+ }
+}

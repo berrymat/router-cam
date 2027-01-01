@@ -1,0 +1,18 @@
+{
+ "entry": "remove-op",
+ "params": {
+  "panel": "cam",
+  "event": "press",
+  "path": "remove-op",
+  "row": "op2",
+  "value": null
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 3
+   }
+  }
+ }
+}

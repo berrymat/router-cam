@@ -1,0 +1,14 @@
+{
+ "entry": "tool",
+ "params": {
+  "number": 5,
+  "kind": "bowl bit",
+  "diameter": 19.05,
+  "corner_radius": 9.525
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "is a ball nose"
+ }
+}

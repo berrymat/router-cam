@@ -1,0 +1,13 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "panel-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": true,
+    "ops": 1
+   }
+  }
+ }
+}

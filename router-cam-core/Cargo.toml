@@ -1,0 +1,17 @@
+[package]
+name = "router-cam-core"
+version = "0.0.1"
+edition = "2021"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+cavalier_contours = "0.4"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+
+# the relief tests replay thousands of tool positions: far too slow unoptimised
+[profile.test]
+opt-level = 2

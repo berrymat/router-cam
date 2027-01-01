@@ -1,0 +1,11 @@
+{
+ "entry": "relief",
+ "params": {
+  "tool": 2,
+  "rough_tool": 7
+ },
+ "design": "relief-job.sc",
+ "expect": {
+  "error": "invalid_input"
+ }
+}

@@ -1,0 +1,22 @@
+{
+  "entry": "relief",
+  "params": {
+    "pick_body": [
+      {
+        "type": "body",
+        "name": "Relief"
+      }
+    ],
+    "within": "Edge",
+    "bit": "2",
+    "rough_bit": "1"
+  },
+  "design": "relief-edge-job.sc",
+  "expect": {
+    "reply": {
+      "result": {
+        "did": "relief"
+      }
+    }
+  }
+}

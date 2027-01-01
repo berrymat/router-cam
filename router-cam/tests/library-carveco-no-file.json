@@ -1,0 +1,21 @@
+{
+ "entry": "library-tools",
+ "params": {
+  "file": "missing.tdb"
+ },
+ "design": "sign-job.sc",
+ "grants": {
+  "folders": [
+   {
+    "name": "gcode",
+    "read": true,
+    "write": true,
+    "from": "carveco"
+   }
+  ]
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "could not be read"
+ }
+}

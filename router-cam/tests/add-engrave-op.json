@@ -1,0 +1,17 @@
+{
+ "entry": "engrave",
+ "params": {
+  "tool": 1,
+  "shapes": "outlines",
+  "depth": 0.4
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 5,
+    "did": "engrave outlines"
+   }
+  }
+ }
+}

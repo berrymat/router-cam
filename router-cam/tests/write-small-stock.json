@@ -1,0 +1,9 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "small-stock-job.sc",
+ "expect": {
+  "error": "command_failed",
+  "message": "outside the stock"
+ }
+}

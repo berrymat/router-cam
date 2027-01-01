@@ -1,0 +1,22 @@
+{
+ "entry": "library-tools",
+ "params": {
+  "file": "test-bits.tdb",
+  "pick": "8"
+ },
+ "design": "sign-job.sc",
+ "grants": {
+  "folders": [
+   {
+    "name": "gcode",
+    "read": true,
+    "write": true,
+    "from": "carveco"
+   }
+  ]
+ },
+ "expect": {
+  "error": "unsupported",
+  "message": "a flat-tipped engraving bit"
+ }
+}

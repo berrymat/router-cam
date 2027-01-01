@@ -1,0 +1,16 @@
+{
+  "entry": "inlay",
+  "params": {
+    "clear_bit": "2",
+    "rest_bit": ""
+  },
+  "design": "plate-job.sc",
+  "expect": {
+    "reply": {
+      "result": {
+        "ops": 5,
+        "did": "inlay pocket"
+      }
+    }
+  }
+}

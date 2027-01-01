@@ -1,0 +1,15 @@
+{
+ "entry": "setup",
+ "params": {
+  "thickness": 17.6,
+  "fit_clearance": 0.15
+ },
+ "design": "panels-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "stock 17.6 mm"
+   }
+  }
+ }
+}

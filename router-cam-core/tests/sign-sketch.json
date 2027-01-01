@@ -1,0 +1,2268 @@
+{
+  "constraints": [
+    {
+      "id": "k1",
+      "l": 0,
+      "name": "Horizontal",
+      "type": "horizontal"
+    },
+    {
+      "id": "k2",
+      "l": 2,
+      "name": "Horizontal",
+      "type": "horizontal"
+    },
+    {
+      "id": "k3",
+      "l": 1,
+      "name": "Vertical",
+      "type": "vertical"
+    },
+    {
+      "id": "k4",
+      "l": 3,
+      "name": "Vertical",
+      "type": "vertical"
+    },
+    {
+      "id": "k5",
+      "name": "Coincident",
+      "p": 0,
+      "q": 1,
+      "type": "coincident"
+    }
+  ],
+  "curves": [
+    {
+      "construction": false,
+      "end": "p2",
+      "end_at": [
+        120.0,
+        0.0
+      ],
+      "fixed": false,
+      "fully_constrained": false,
+      "id": "l1",
+      "start": "p1",
+      "start_at": [
+        0.0,
+        0.0
+      ],
+      "type": "line"
+    },
+    {
+      "construction": false,
+      "end": "p3",
+      "end_at": [
+        120.0,
+        40.0
+      ],
+      "fixed": false,
+      "fully_constrained": false,
+      "id": "l2",
+      "start": "p2",
+      "start_at": [
+        120.0,
+        0.0
+      ],
+      "type": "line"
+    },
+    {
+      "construction": false,
+      "end": "p4",
+      "end_at": [
+        0.0,
+        40.0
+      ],
+      "fixed": false,
+      "fully_constrained": false,
+      "id": "l3",
+      "start": "p3",
+      "start_at": [
+        120.0,
+        40.0
+      ],
+      "type": "line"
+    },
+    {
+      "construction": false,
+      "end": "p1",
+      "end_at": [
+        0.0,
+        0.0
+      ],
+      "fixed": false,
+      "fully_constrained": false,
+      "id": "l4",
+      "start": "p4",
+      "start_at": [
+        0.0,
+        40.0
+      ],
+      "type": "line"
+    },
+    {
+      "apex": "p7",
+      "apex_at": [
+        31.427963094393185,
+        11.559971611071681
+      ],
+      "construction": false,
+      "end": "p6",
+      "end_at": [
+        29.094393186657204,
+        9.77998580553584
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n1",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p5",
+      "start_at": [
+        31.427963094393185,
+        14.762242725337117
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p9",
+      "apex_at": [
+        26.76082327892122,
+        8.0
+      ],
+      "construction": false,
+      "end": "p8",
+      "end_at": [
+        22.604684173172462,
+        8.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n2",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p6",
+      "start_at": [
+        29.094393186657204,
+        9.77998580553584
+      ],
+      "type": "conic"
+    },
+    {
+      "construction": false,
+      "end": "p10",
+      "end_at": [
+        12.861603974449965,
+        8.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "l5",
+      "link": "j1",
+      "start": "p8",
+      "start_at": [
+        22.604684173172462,
+        8.0
+      ],
+      "type": "line"
+    },
+    {
+      "construction": false,
+      "end": "p11",
+      "end_at": [
+        12.861603974449965,
+        32.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "l6",
+      "link": "j1",
+      "start": "p10",
+      "start_at": [
+        12.861603974449965,
+        8.0
+      ],
+      "type": "line"
+    },
+    {
+      "construction": false,
+      "end": "p12",
+      "end_at": [
+        21.582682753726047,
+        32.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "l7",
+      "link": "j1",
+      "start": "p11",
+      "start_at": [
+        12.861603974449965,
+        32.0
+      ],
+      "type": "line"
+    },
+    {
+      "apex": "p14",
+      "apex_at": [
+        30.031227821149752,
+        32.0
+      ],
+      "construction": false,
+      "end": "p13",
+      "end_at": [
+        30.031227821149752,
+        26.174591909155428
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n3",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p12",
+      "start_at": [
+        21.582682753726047,
+        32.0
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p16",
+      "apex_at": [
+        30.031227821149752,
+        24.045422285308728
+      ],
+      "construction": false,
+      "end": "p15",
+      "end_at": [
+        28.8388928317956,
+        22.597586941092974
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n4",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p13",
+      "start_at": [
+        30.031227821149752,
+        26.174591909155428
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p18",
+      "apex_at": [
+        27.646557842441446,
+        21.149751596877216
+      ],
+      "construction": false,
+      "end": "p17",
+      "end_at": [
+        25.46628814762243,
+        20.655784244144783
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n5",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p15",
+      "start_at": [
+        28.8388928317956,
+        22.597586941092974
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p20",
+      "apex_at": [
+        28.32789212207239,
+        20.31511710432931
+      ],
+      "construction": false,
+      "end": "p19",
+      "end_at": [
+        29.87792760823279,
+        18.73953158268275
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n6",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p17",
+      "start_at": [
+        25.46628814762243,
+        20.655784244144783
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p21",
+      "apex_at": [
+        31.427963094393185,
+        17.163946061036196
+      ],
+      "construction": false,
+      "end": "p5",
+      "end_at": [
+        31.427963094393185,
+        14.762242725337117
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n7",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p19",
+      "start_at": [
+        29.87792760823279,
+        18.73953158268275
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p24",
+      "apex_at": [
+        26.76082327892122,
+        27.724627395315828
+      ],
+      "construction": false,
+      "end": "p23",
+      "end_at": [
+        25.43222143364088,
+        28.559261887863734
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n8",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p22",
+      "start_at": [
+        26.76082327892122,
+        25.782824698367637
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p26",
+      "apex_at": [
+        24.103619588360537,
+        29.39389638041164
+      ],
+      "construction": false,
+      "end": "p25",
+      "end_at": [
+        21.582682753726047,
+        29.39389638041164
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n9",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p23",
+      "start_at": [
+        25.43222143364088,
+        28.559261887863734
+      ],
+      "type": "conic"
+    },
+    {
+      "construction": false,
+      "end": "p27",
+      "end_at": [
+        16.114975159687724,
+        29.39389638041164
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "l8",
+      "link": "j1",
+      "start": "p25",
+      "start_at": [
+        21.582682753726047,
+        29.39389638041164
+      ],
+      "type": "line"
+    },
+    {
+      "construction": false,
+      "end": "p28",
+      "end_at": [
+        16.114975159687724,
+        21.797019162526617
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "l9",
+      "link": "j1",
+      "start": "p27",
+      "start_at": [
+        16.114975159687724,
+        29.39389638041164
+      ],
+      "type": "line"
+    },
+    {
+      "construction": false,
+      "end": "p29",
+      "end_at": [
+        21.582682753726047,
+        21.797019162526617
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "l10",
+      "link": "j1",
+      "start": "p28",
+      "start_at": [
+        16.114975159687724,
+        21.797019162526617
+      ],
+      "type": "line"
+    },
+    {
+      "apex": "p31",
+      "apex_at": [
+        24.188786373314407,
+        21.797019162526617
+      ],
+      "construction": false,
+      "end": "p30",
+      "end_at": [
+        25.47480482611781,
+        22.776437189496097
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n10",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p29",
+      "start_at": [
+        21.582682753726047,
+        21.797019162526617
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p32",
+      "apex_at": [
+        26.76082327892122,
+        23.755855216465577
+      ],
+      "construction": false,
+      "end": "p22",
+      "end_at": [
+        26.76082327892122,
+        25.782824698367637
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n11",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p30",
+      "start_at": [
+        25.47480482611781,
+        22.776437189496097
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p35",
+      "apex_at": [
+        28.140525195173883,
+        19.259048970901347
+      ],
+      "construction": false,
+      "end": "p34",
+      "end_at": [
+        22.178850248403123,
+        19.259048970901347
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n12",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p33",
+      "start_at": [
+        28.140525195173883,
+        15.017743080198724
+      ],
+      "type": "conic"
+    },
+    {
+      "construction": false,
+      "end": "p36",
+      "end_at": [
+        16.114975159687724,
+        19.259048970901347
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "l11",
+      "link": "j1",
+      "start": "p34",
+      "start_at": [
+        22.178850248403123,
+        19.259048970901347
+      ],
+      "type": "line"
+    },
+    {
+      "construction": false,
+      "end": "p37",
+      "end_at": [
+        16.114975159687724,
+        10.60610361958836
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "l12",
+      "link": "j1",
+      "start": "p36",
+      "start_at": [
+        16.114975159687724,
+        19.259048970901347
+      ],
+      "type": "line"
+    },
+    {
+      "construction": false,
+      "end": "p38",
+      "end_at": [
+        22.434350603264726,
+        10.60610361958836
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "l13",
+      "link": "j1",
+      "start": "p37",
+      "start_at": [
+        16.114975159687724,
+        10.60610361958836
+      ],
+      "type": "line"
+    },
+    {
+      "apex": "p40",
+      "apex_at": [
+        25.415188076650104,
+        10.60610361958836
+      ],
+      "construction": false,
+      "end": "p39",
+      "end_at": [
+        26.777856635911995,
+        11.713271823988645
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n13",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p38",
+      "start_at": [
+        22.434350603264726,
+        10.60610361958836
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p41",
+      "apex_at": [
+        28.140525195173883,
+        12.820440028388928
+      ],
+      "construction": false,
+      "end": "p33",
+      "end_at": [
+        28.140525195173883,
+        15.017743080198724
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n14",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p39",
+      "start_at": [
+        26.777856635911995,
+        11.713271823988645
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p44",
+      "apex_at": [
+        51.20369056068134,
+        12.394606103619587
+      ],
+      "construction": false,
+      "end": "p43",
+      "end_at": [
+        49.07452093683464,
+        10.026969481902057
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n15",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p42",
+      "start_at": [
+        51.20369056068134,
+        17.23207948899929
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p46",
+      "apex_at": [
+        46.94535131298794,
+        7.659332860184528
+      ],
+      "construction": false,
+      "end": "p45",
+      "end_at": [
+        42.891412349183824,
+        7.659332860184528
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n16",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p43",
+      "start_at": [
+        49.07452093683464,
+        10.026969481902057
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p48",
+      "apex_at": [
+        38.854506742370475,
+        7.659332860184528
+      ],
+      "construction": false,
+      "end": "p47",
+      "end_at": [
+        36.79347054648687,
+        10.120652945351313
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n17",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p45",
+      "start_at": [
+        42.891412349183824,
+        7.659332860184528
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p50",
+      "apex_at": [
+        34.73243435060326,
+        12.581973030518098
+      ],
+      "construction": false,
+      "end": "p49",
+      "end_at": [
+        34.73243435060326,
+        17.23207948899929
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n18",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p47",
+      "start_at": [
+        36.79347054648687,
+        10.120652945351313
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p52",
+      "apex_at": [
+        34.73243435060326,
+        26.770759403832503
+      ],
+      "construction": false,
+      "end": "p51",
+      "end_at": [
+        42.99361249112846,
+        26.770759403832503
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n19",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p49",
+      "start_at": [
+        34.73243435060326,
+        17.23207948899929
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p54",
+      "apex_at": [
+        47.217885024840314,
+        26.770759403832503
+      ],
+      "construction": false,
+      "end": "p53",
+      "end_at": [
+        49.210787792760826,
+        24.44570617459191
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n20",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p51",
+      "start_at": [
+        42.99361249112846,
+        26.770759403832503
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p55",
+      "apex_at": [
+        51.20369056068134,
+        22.120652945351313
+      ],
+      "construction": false,
+      "end": "p42",
+      "end_at": [
+        51.20369056068134,
+        17.23207948899929
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n21",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p53",
+      "start_at": [
+        49.210787792760826,
+        24.44570617459191
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p58",
+      "apex_at": [
+        47.98438608942513,
+        21.047551454932574
+      ],
+      "construction": false,
+      "end": "p57",
+      "end_at": [
+        46.85166784953868,
+        22.776437189496097
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n22",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p56",
+      "start_at": [
+        47.98438608942513,
+        17.23207948899929
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p60",
+      "apex_at": [
+        45.718949609652235,
+        24.505322924059616
+      ],
+      "construction": false,
+      "end": "p59",
+      "end_at": [
+        43.044712562100784,
+        24.505322924059616
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n23",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p57",
+      "start_at": [
+        46.85166784953868,
+        22.776437189496097
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p62",
+      "apex_at": [
+        40.353442157558554,
+        24.505322924059616
+      ],
+      "construction": false,
+      "end": "p61",
+      "end_at": [
+        39.15259048970901,
+        22.742370475514548
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n24",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p59",
+      "start_at": [
+        43.044712562100784,
+        24.505322924059616
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p64",
+      "apex_at": [
+        37.95173882185948,
+        20.979418026969483
+      ],
+      "construction": false,
+      "end": "p63",
+      "end_at": [
+        37.95173882185948,
+        17.23207948899929
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n25",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p61",
+      "start_at": [
+        39.15259048970901,
+        22.742370475514548
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p66",
+      "apex_at": [
+        37.95173882185948,
+        13.58694109297374
+      ],
+      "construction": false,
+      "end": "p65",
+      "end_at": [
+        39.13555713271824,
+        11.755855216465578
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n26",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p63",
+      "start_at": [
+        37.95173882185948,
+        17.23207948899929
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p68",
+      "apex_at": [
+        40.31937544357701,
+        9.924769339957416
+      ],
+      "construction": false,
+      "end": "p67",
+      "end_at": [
+        42.85734563520227,
+        9.924769339957416
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n27",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p65",
+      "start_at": [
+        39.13555713271824,
+        11.755855216465578
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p70",
+      "apex_at": [
+        45.61674946770759,
+        9.924769339957416
+      ],
+      "construction": false,
+      "end": "p69",
+      "end_at": [
+        46.80056777856636,
+        11.69623846699787
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n28",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p67",
+      "start_at": [
+        42.85734563520227,
+        9.924769339957416
+      ],
+      "type": "conic"
+    },
+    {
+      "apex": "p71",
+      "apex_at": [
+        47.98438608942513,
+        13.467707594038325
+      ],
+      "construction": false,
+      "end": "p56",
+      "end_at": [
+        47.98438608942513,
+        17.23207948899929
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "n29",
+      "link": "j1",
+      "rho": 0.5,
+      "start": "p69",
+      "start_at": [
+        46.80056777856636,
+        11.69623846699787
+      ],
+      "type": "conic"
+    }
+  ],
+  "dof": 2,
+  "failing": [],
+  "fully_constrained": false,
+  "id": 1,
+  "links": [
+    {
+      "id": "j1",
+      "kind": "text",
+      "source": {
+        "angle": 0.0,
+        "at": [
+          10.0,
+          8.0
+        ],
+        "height": 24.0,
+        "text": "Bo",
+        "type": "text"
+      }
+    }
+  ],
+  "name": "Sign",
+  "planar_dof": 2,
+  "plane": {
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "x_dir": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "y_dir": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  },
+  "points": [
+    {
+      "at": [
+        0.0,
+        0.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "origin",
+      "link": null,
+      "world": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        0.0,
+        0.0
+      ],
+      "fixed": false,
+      "fully_constrained": true,
+      "id": "p1",
+      "link": null,
+      "world": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        120.0,
+        0.0
+      ],
+      "fixed": false,
+      "fully_constrained": false,
+      "id": "p2",
+      "link": null,
+      "world": [
+        120.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        120.0,
+        40.0
+      ],
+      "fixed": false,
+      "fully_constrained": false,
+      "id": "p3",
+      "link": null,
+      "world": [
+        120.0,
+        40.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        0.0,
+        40.0
+      ],
+      "fixed": false,
+      "fully_constrained": false,
+      "id": "p4",
+      "link": null,
+      "world": [
+        0.0,
+        40.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        31.427963094393185,
+        14.762242725337117
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p5",
+      "link": "j1",
+      "world": [
+        31.427963094393185,
+        14.762242725337117,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        29.094393186657204,
+        9.77998580553584
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p6",
+      "link": "j1",
+      "world": [
+        29.094393186657204,
+        9.77998580553584,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        31.427963094393185,
+        11.559971611071681
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p7",
+      "link": "j1",
+      "world": [
+        31.427963094393185,
+        11.559971611071681,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        22.604684173172462,
+        8.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p8",
+      "link": "j1",
+      "world": [
+        22.604684173172462,
+        8.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        26.76082327892122,
+        8.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p9",
+      "link": "j1",
+      "world": [
+        26.76082327892122,
+        8.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        12.861603974449965,
+        8.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p10",
+      "link": "j1",
+      "world": [
+        12.861603974449965,
+        8.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        12.861603974449965,
+        32.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p11",
+      "link": "j1",
+      "world": [
+        12.861603974449965,
+        32.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        21.582682753726047,
+        32.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p12",
+      "link": "j1",
+      "world": [
+        21.582682753726047,
+        32.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        30.031227821149752,
+        26.174591909155428
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p13",
+      "link": "j1",
+      "world": [
+        30.031227821149752,
+        26.174591909155428,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        30.031227821149752,
+        32.0
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p14",
+      "link": "j1",
+      "world": [
+        30.031227821149752,
+        32.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        28.8388928317956,
+        22.597586941092974
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p15",
+      "link": "j1",
+      "world": [
+        28.8388928317956,
+        22.597586941092974,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        30.031227821149752,
+        24.045422285308728
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p16",
+      "link": "j1",
+      "world": [
+        30.031227821149752,
+        24.045422285308728,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        25.46628814762243,
+        20.655784244144783
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p17",
+      "link": "j1",
+      "world": [
+        25.46628814762243,
+        20.655784244144783,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        27.646557842441446,
+        21.149751596877216
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p18",
+      "link": "j1",
+      "world": [
+        27.646557842441446,
+        21.149751596877216,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        29.87792760823279,
+        18.73953158268275
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p19",
+      "link": "j1",
+      "world": [
+        29.87792760823279,
+        18.73953158268275,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        28.32789212207239,
+        20.31511710432931
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p20",
+      "link": "j1",
+      "world": [
+        28.32789212207239,
+        20.31511710432931,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        31.427963094393185,
+        17.163946061036196
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p21",
+      "link": "j1",
+      "world": [
+        31.427963094393185,
+        17.163946061036196,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        26.76082327892122,
+        25.782824698367637
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p22",
+      "link": "j1",
+      "world": [
+        26.76082327892122,
+        25.782824698367637,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        25.43222143364088,
+        28.559261887863734
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p23",
+      "link": "j1",
+      "world": [
+        25.43222143364088,
+        28.559261887863734,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        26.76082327892122,
+        27.724627395315828
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p24",
+      "link": "j1",
+      "world": [
+        26.76082327892122,
+        27.724627395315828,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        21.582682753726047,
+        29.39389638041164
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p25",
+      "link": "j1",
+      "world": [
+        21.582682753726047,
+        29.39389638041164,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        24.103619588360537,
+        29.39389638041164
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p26",
+      "link": "j1",
+      "world": [
+        24.103619588360537,
+        29.39389638041164,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        16.114975159687724,
+        29.39389638041164
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p27",
+      "link": "j1",
+      "world": [
+        16.114975159687724,
+        29.39389638041164,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        16.114975159687724,
+        21.797019162526617
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p28",
+      "link": "j1",
+      "world": [
+        16.114975159687724,
+        21.797019162526617,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        21.582682753726047,
+        21.797019162526617
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p29",
+      "link": "j1",
+      "world": [
+        21.582682753726047,
+        21.797019162526617,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        25.47480482611781,
+        22.776437189496097
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p30",
+      "link": "j1",
+      "world": [
+        25.47480482611781,
+        22.776437189496097,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        24.188786373314407,
+        21.797019162526617
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p31",
+      "link": "j1",
+      "world": [
+        24.188786373314407,
+        21.797019162526617,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        26.76082327892122,
+        23.755855216465577
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p32",
+      "link": "j1",
+      "world": [
+        26.76082327892122,
+        23.755855216465577,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        28.140525195173883,
+        15.017743080198724
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p33",
+      "link": "j1",
+      "world": [
+        28.140525195173883,
+        15.017743080198724,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        22.178850248403123,
+        19.259048970901347
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p34",
+      "link": "j1",
+      "world": [
+        22.178850248403123,
+        19.259048970901347,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        28.140525195173883,
+        19.259048970901347
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p35",
+      "link": "j1",
+      "world": [
+        28.140525195173883,
+        19.259048970901347,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        16.114975159687724,
+        19.259048970901347
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p36",
+      "link": "j1",
+      "world": [
+        16.114975159687724,
+        19.259048970901347,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        16.114975159687724,
+        10.60610361958836
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p37",
+      "link": "j1",
+      "world": [
+        16.114975159687724,
+        10.60610361958836,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        22.434350603264726,
+        10.60610361958836
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p38",
+      "link": "j1",
+      "world": [
+        22.434350603264726,
+        10.60610361958836,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        26.777856635911995,
+        11.713271823988645
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p39",
+      "link": "j1",
+      "world": [
+        26.777856635911995,
+        11.713271823988645,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        25.415188076650104,
+        10.60610361958836
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p40",
+      "link": "j1",
+      "world": [
+        25.415188076650104,
+        10.60610361958836,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        28.140525195173883,
+        12.820440028388928
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p41",
+      "link": "j1",
+      "world": [
+        28.140525195173883,
+        12.820440028388928,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        51.20369056068134,
+        17.23207948899929
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p42",
+      "link": "j1",
+      "world": [
+        51.20369056068134,
+        17.23207948899929,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        49.07452093683464,
+        10.026969481902057
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p43",
+      "link": "j1",
+      "world": [
+        49.07452093683464,
+        10.026969481902057,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        51.20369056068134,
+        12.394606103619587
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p44",
+      "link": "j1",
+      "world": [
+        51.20369056068134,
+        12.394606103619587,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        42.891412349183824,
+        7.659332860184528
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p45",
+      "link": "j1",
+      "world": [
+        42.891412349183824,
+        7.659332860184528,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        46.94535131298794,
+        7.659332860184528
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p46",
+      "link": "j1",
+      "world": [
+        46.94535131298794,
+        7.659332860184528,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        36.79347054648687,
+        10.120652945351313
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p47",
+      "link": "j1",
+      "world": [
+        36.79347054648687,
+        10.120652945351313,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        38.854506742370475,
+        7.659332860184528
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p48",
+      "link": "j1",
+      "world": [
+        38.854506742370475,
+        7.659332860184528,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        34.73243435060326,
+        17.23207948899929
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p49",
+      "link": "j1",
+      "world": [
+        34.73243435060326,
+        17.23207948899929,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        34.73243435060326,
+        12.581973030518098
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p50",
+      "link": "j1",
+      "world": [
+        34.73243435060326,
+        12.581973030518098,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        42.99361249112846,
+        26.770759403832503
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p51",
+      "link": "j1",
+      "world": [
+        42.99361249112846,
+        26.770759403832503,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        34.73243435060326,
+        26.770759403832503
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p52",
+      "link": "j1",
+      "world": [
+        34.73243435060326,
+        26.770759403832503,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        49.210787792760826,
+        24.44570617459191
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p53",
+      "link": "j1",
+      "world": [
+        49.210787792760826,
+        24.44570617459191,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        47.217885024840314,
+        26.770759403832503
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p54",
+      "link": "j1",
+      "world": [
+        47.217885024840314,
+        26.770759403832503,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        51.20369056068134,
+        22.120652945351313
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p55",
+      "link": "j1",
+      "world": [
+        51.20369056068134,
+        22.120652945351313,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        47.98438608942513,
+        17.23207948899929
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p56",
+      "link": "j1",
+      "world": [
+        47.98438608942513,
+        17.23207948899929,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        46.85166784953868,
+        22.776437189496097
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p57",
+      "link": "j1",
+      "world": [
+        46.85166784953868,
+        22.776437189496097,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        47.98438608942513,
+        21.047551454932574
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p58",
+      "link": "j1",
+      "world": [
+        47.98438608942513,
+        21.047551454932574,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        43.044712562100784,
+        24.505322924059616
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p59",
+      "link": "j1",
+      "world": [
+        43.044712562100784,
+        24.505322924059616,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        45.718949609652235,
+        24.505322924059616
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p60",
+      "link": "j1",
+      "world": [
+        45.718949609652235,
+        24.505322924059616,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        39.15259048970901,
+        22.742370475514548
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p61",
+      "link": "j1",
+      "world": [
+        39.15259048970901,
+        22.742370475514548,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        40.353442157558554,
+        24.505322924059616
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p62",
+      "link": "j1",
+      "world": [
+        40.353442157558554,
+        24.505322924059616,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        37.95173882185948,
+        17.23207948899929
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p63",
+      "link": "j1",
+      "world": [
+        37.95173882185948,
+        17.23207948899929,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        37.95173882185948,
+        20.979418026969483
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p64",
+      "link": "j1",
+      "world": [
+        37.95173882185948,
+        20.979418026969483,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        39.13555713271824,
+        11.755855216465578
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p65",
+      "link": "j1",
+      "world": [
+        39.13555713271824,
+        11.755855216465578,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        37.95173882185948,
+        13.58694109297374
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p66",
+      "link": "j1",
+      "world": [
+        37.95173882185948,
+        13.58694109297374,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        42.85734563520227,
+        9.924769339957416
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p67",
+      "link": "j1",
+      "world": [
+        42.85734563520227,
+        9.924769339957416,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        40.31937544357701,
+        9.924769339957416
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p68",
+      "link": "j1",
+      "world": [
+        40.31937544357701,
+        9.924769339957416,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        46.80056777856636,
+        11.69623846699787
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p69",
+      "link": "j1",
+      "world": [
+        46.80056777856636,
+        11.69623846699787,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        45.61674946770759,
+        9.924769339957416
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p70",
+      "link": "j1",
+      "world": [
+        45.61674946770759,
+        9.924769339957416,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        47.98438608942513,
+        13.467707594038325
+      ],
+      "fixed": true,
+      "fully_constrained": true,
+      "id": "p71",
+      "link": "j1",
+      "world": [
+        47.98438608942513,
+        13.467707594038325,
+        0.0
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "area_mm2": 4140.642571001284,
+      "centroid_sketch": [
+        64.79684935813457,
+        20.194207791763645
+      ],
+      "curves": [
+        "l1",
+        "l2",
+        "l3",
+        "l4"
+      ],
+      "holes": [
+        [
+          "n1",
+          "n7",
+          "n6",
+          "n5",
+          "n4",
+          "n3",
+          "l7",
+          "l6",
+          "l5",
+          "n2"
+        ],
+        [
+          "n15",
+          "n21",
+          "n20",
+          "n19",
+          "n18",
+          "n17",
+          "n16"
+        ]
+      ],
+      "index": 0
+    },
+    {
+      "area_mm2": 226.75370589856055,
+      "centroid_sketch": [
+        21.057939173563952,
+        19.942301807984013
+      ],
+      "curves": [
+        "n1",
+        "n7",
+        "n6",
+        "n5",
+        "n4",
+        "n3",
+        "l7",
+        "l6",
+        "l5",
+        "n2"
+      ],
+      "holes": [
+        [
+          "n8",
+          "n9",
+          "l8",
+          "l9",
+          "l10",
+          "n10",
+          "n11"
+        ],
+        [
+          "n12",
+          "l11",
+          "l12",
+          "l13",
+          "n13",
+          "n14"
+        ]
+      ],
+      "index": 1
+    },
+    {
+      "area_mm2": 74.49778645944825,
+      "centroid_sketch": [
+        21.07003811229867,
+        25.607280898032904
+      ],
+      "curves": [
+        "n8",
+        "n9",
+        "l8",
+        "l9",
+        "l10",
+        "n10",
+        "n11"
+      ],
+      "holes": [],
+      "index": 2
+    },
+    {
+      "area_mm2": 95.77572545145995,
+      "centroid_sketch": [
+        21.707483023735062,
+        14.926015724408844
+      ],
+      "curves": [
+        "n12",
+        "l11",
+        "l12",
+        "l13",
+        "n13",
+        "n14"
+      ],
+      "holes": [],
+      "index": 3
+    },
+    {
+      "area_mm2": 138.81177727485448,
+      "centroid_sketch": [
+        42.984136217611,
+        17.256216899045363
+      ],
+      "curves": [
+        "n15",
+        "n21",
+        "n20",
+        "n19",
+        "n18",
+        "n17",
+        "n16"
+      ],
+      "holes": [
+        [
+          "n22",
+          "n23",
+          "n24",
+          "n25",
+          "n26",
+          "n27",
+          "n28",
+          "n29"
+        ]
+      ],
+      "index": 4
+    },
+    {
+      "area_mm2": 123.51843391439297,
+      "centroid_sketch": [
+        42.981567116867105,
+        17.231523734295706
+      ],
+      "curves": [
+        "n22",
+        "n23",
+        "n24",
+        "n25",
+        "n26",
+        "n27",
+        "n28",
+        "n29"
+      ],
+      "holes": [],
+      "index": 5
+    }
+  ],
+  "profiles_3d": [],
+  "status": "solved",
+  "visible": true,
+  "wire_constraints": [],
+  "wires": [],
+  "wires_solve": null,
+  "world_plane": {
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "x_dir": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "y_dir": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "entry": "edit-row",
+ "params": {
+  "panel": "cam",
+  "event": "edit",
+  "path": "/tools",
+  "row": "t2",
+  "value": null
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "any",
+  "message": "interactive_required"
+ }
+}

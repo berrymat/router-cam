@@ -1,0 +1,18 @@
+{
+ "entry": "vcarve",
+ "params": {
+  "name": "panel",
+  "tool": 3,
+  "depth": 3,
+  "clear_tool": 1
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 5,
+    "did": "panel"
+   }
+  }
+ }
+}

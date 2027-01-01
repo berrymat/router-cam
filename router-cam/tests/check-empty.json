@@ -1,0 +1,11 @@
+{
+ "entry": "check",
+ "params": {},
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": false
+   }
+  }
+ }
+}

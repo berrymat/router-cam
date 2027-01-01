@@ -1,0 +1,15 @@
+{
+ "entry": "tool",
+ "params": {
+  "id": "t2",
+  "feed": 900
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "tools": 3
+   }
+  }
+ }
+}

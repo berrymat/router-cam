@@ -1,0 +1,12 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "no-plug-mix-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": false
+   }
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "entry": "facing",
+ "params": {},
+ "design": "relief-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "face the stock"
+   }
+  }
+ }
+}

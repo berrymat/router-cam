@@ -1,0 +1,20 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "atc-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "atc.nc"
+    ],
+    "tool_changes": 2
+   }
+  },
+  "files": [
+   "gcode/atc.nc",
+   "gcode/atc.svg",
+   "gcode/atc-cut.png"
+  ]
+ }
+}

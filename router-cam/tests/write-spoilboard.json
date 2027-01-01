@@ -1,0 +1,20 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "spoilboard-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "spoilboard.nc"
+    ],
+    "ops": 1
+   }
+  },
+  "files": [
+   "gcode/spoilboard.nc",
+   "gcode/spoilboard.svg",
+   "gcode/spoilboard-cut.png"
+  ]
+ }
+}

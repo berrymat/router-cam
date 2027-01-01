@@ -1,0 +1,11 @@
+{
+ "entry": "library-tools",
+ "params": {
+  "pick": "1"
+ },
+ "design": "sign-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "name the CarveCo .tdb file"
+ }
+}

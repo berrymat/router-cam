@@ -1,0 +1,13 @@
+{
+ "entry": "library-tools",
+ "params": {
+  "panel": "carveco",
+  "event": "click",
+  "row": "0,1"
+ },
+ "design": "sign-job.sc",
+ "expect": {
+  "error": "unsupported",
+  "message": "no CarveCo file is listed"
+ }
+}

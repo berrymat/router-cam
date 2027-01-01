@@ -1,0 +1,11 @@
+{
+ "entry": "profile",
+ "params": {
+  "tool": 2
+ },
+ "design": "tray-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "is a bowl bit, which is for pockets"
+ }
+}

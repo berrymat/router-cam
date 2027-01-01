@@ -1,0 +1,16 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "panels-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": true,
+    "ops": 7,
+    "warnings": [
+     "Shelf: recess 9 mm deep: 2 of 2 inside corners get no dogbone: the tool does not fit into them"
+    ]
+   }
+  }
+ }
+}

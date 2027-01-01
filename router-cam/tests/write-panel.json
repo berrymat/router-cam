@@ -1,0 +1,22 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "panel-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "tool_changes": 1,
+    "files": [
+     "panel-1-T1.nc",
+     "panel-2-T3.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/panel-1-T1.nc",
+   "gcode/panel-2-T3.nc",
+   "gcode/panel.svg",
+   "gcode/panel-cut.png"
+  ]
+ }
+}

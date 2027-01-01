@@ -1,0 +1,14 @@
+{
+ "entry": "tool",
+ "params": {
+  "number": 5,
+  "kind": "roundover bit",
+  "diameter": 8,
+  "round_radius": 5
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "needs a diameter of 10 mm"
+ }
+}

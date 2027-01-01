@@ -1,0 +1,8 @@
+{
+ "entry": "write",
+ "params": {},
+ "expect": {
+  "error": "unsupported",
+  "message": "no operations"
+ }
+}

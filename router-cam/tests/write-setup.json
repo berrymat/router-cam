@@ -1,0 +1,24 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "setup-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "setup-1-T1.nc",
+     "setup-2-T2.nc",
+     "setup-3-T1.nc"
+    ],
+    "picture": "setup.svg"
+   }
+  },
+  "files": [
+   "gcode/setup-1-T1.nc",
+   "gcode/setup-2-T2.nc",
+   "gcode/setup-3-T1.nc",
+   "gcode/setup.svg",
+   "gcode/setup-cut.png"
+  ]
+ }
+}

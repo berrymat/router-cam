@@ -1,0 +1,15 @@
+{
+ "entry": "pocket",
+ "params": {
+  "depth": 4,
+  "face": "bottom"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 5
+   }
+  }
+ }
+}

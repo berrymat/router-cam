@@ -1,0 +1,14 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "joint-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": true,
+    "ops": 2,
+    "warnings": []
+   }
+  }
+ }
+}

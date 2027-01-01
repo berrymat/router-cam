@@ -1,0 +1,35 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "panels-sheets-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": true,
+    "ops": 7,
+    "sheets": [
+     {
+      "bodies": [
+       "Base"
+      ],
+      "files": [
+       "sheets-sheet1.nc"
+      ]
+     },
+     {
+      "bodies": [
+       "Upright",
+       "Shelf"
+      ],
+      "files": [
+       "sheets-sheet2.nc"
+      ]
+     }
+    ],
+    "warnings": [
+     "sheet 2: Shelf: recess 9 mm deep: 2 of 2 inside corners get no dogbone: the tool does not fit into them"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "entry": "library-tools",
+ "params": {
+  "file": "test-bits.tdb",
+  "only": "end mill",
+  "choose": true
+ },
+ "design": "sign-job.sc",
+ "grants": {
+  "folders": [
+   {
+    "name": "gcode",
+    "read": true,
+    "write": true,
+    "from": "carveco"
+   }
+  ]
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "listed": 2,
+    "can_add": 2,
+    "rows": 3
+   }
+  }
+ }
+}

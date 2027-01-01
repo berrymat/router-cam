@@ -1,0 +1,13 @@
+{
+ "entry": "vcarve",
+ "params": {
+  "tool": 3,
+  "depth": 3,
+  "rest_tool": 2
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "name a flat clearing tool as well as tool 2"
+ }
+}

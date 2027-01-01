@@ -1,0 +1,30 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "facing-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "faced-1-T1.nc",
+     "faced-2-T3.nc",
+     "faced-3-T1.nc"
+    ],
+    "limits": {
+     "tops": [
+      0,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "files": [
+   "gcode/faced-1-T1.nc",
+   "gcode/faced-2-T3.nc",
+   "gcode/faced-3-T1.nc",
+   "gcode/faced.svg",
+   "gcode/faced-cut.png"
+  ]
+ }
+}

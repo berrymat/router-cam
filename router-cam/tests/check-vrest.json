@@ -1,0 +1,16 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "vrest-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": true,
+    "ops": 1,
+    "warnings": [
+     "panel: the flat floor's corners keep a fillet the size of the rest tool"
+    ]
+   }
+  }
+ }
+}

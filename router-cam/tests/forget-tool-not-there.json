@@ -1,0 +1,11 @@
+{
+ "entry": "forget-tool",
+ "params": {
+  "row": "t1"
+ },
+ "design": "sign-job.sc",
+ "expect": {
+  "error": "unsupported",
+  "message": "not in the tool library"
+ }
+}

@@ -1,0 +1,22 @@
+{
+  "entry": "profile",
+  "params": {
+    "picks": [
+      {
+        "type": "profile",
+        "sketch": 1,
+        "index": 1
+      }
+    ],
+    "bit": "1"
+  },
+  "design": "sign-job.sc",
+  "expect": {
+    "reply": {
+      "result": {
+        "ops": 3,
+        "did": "profile picked shapes"
+      }
+    }
+  }
+}

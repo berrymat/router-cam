@@ -1,0 +1,14 @@
+{
+ "entry": "vcarve",
+ "params": {
+  "tool": 3,
+  "depth": 3,
+  "clear_tool": 2,
+  "rest_tool": 1
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "must be thinner than the flat clearing tool"
+ }
+}

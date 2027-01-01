@@ -1,0 +1,8 @@
+{
+ "entry": "profile",
+ "params": {},
+ "expect": {
+  "error": "invalid_input",
+  "message": "no sketch"
+ }
+}

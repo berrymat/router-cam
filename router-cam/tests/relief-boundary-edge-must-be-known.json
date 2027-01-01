@@ -1,0 +1,11 @@
+{
+ "entry": "relief",
+ "params": {
+  "id": "op1",
+  "boundary_edge": "outside"
+ },
+ "design": "relief-edge-job.sc",
+ "expect": {
+  "error": "invalid_input"
+ }
+}

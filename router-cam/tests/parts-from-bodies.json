@@ -1,0 +1,23 @@
+{
+ "entry": "parts",
+ "params": {},
+ "design": "panels.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "parts": [
+     "Base",
+     "Upright",
+     "Shelf"
+    ],
+    "added": 7,
+    "ops": 7,
+    "left_out": [
+     {
+      "body": "Block"
+     }
+    ]
+   }
+  }
+ }
+}

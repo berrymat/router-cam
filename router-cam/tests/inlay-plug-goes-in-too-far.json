@@ -1,0 +1,13 @@
+{
+ "entry": "inlay",
+ "params": {
+  "tool": 3,
+  "depth": 5,
+  "plug_start": 6
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "less than the pocket's depth"
+ }
+}

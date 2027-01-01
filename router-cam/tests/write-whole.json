@@ -1,0 +1,20 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "whole-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "whole.ngc"
+    ],
+    "tool_changes": 2
+   }
+  },
+  "files": [
+   "gcode/whole.ngc",
+   "gcode/whole.svg",
+   "gcode/whole-cut.png"
+  ]
+ }
+}

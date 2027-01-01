@@ -1,0 +1,23 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "door-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "door-top.nc",
+     "door-bottom.nc"
+    ],
+    "pictures": [
+     "door-top.svg",
+     "door-bottom.svg"
+    ]
+   }
+  },
+  "files": [
+   "gcode/door-top.nc",
+   "gcode/door-bottom.nc"
+  ]
+ }
+}

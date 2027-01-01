@@ -1,0 +1,13 @@
+{
+ "entry": "relief",
+ "params": {
+  "id": "op1",
+  "boundary": "none"
+ },
+ "design": "relief-edge-job.sc",
+ "expect": {
+  "reply": {
+   "result": {}
+  }
+ }
+}

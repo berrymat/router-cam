@@ -1,0 +1,12 @@
+{
+ "entry": "parts",
+ "params": {
+  "panel": "cam",
+  "event": "click"
+ },
+ "design": "panels.sc",
+ "expect": {
+  "error": "any",
+  "message": "interactive_required"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "facing-unsized-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": false
+   }
+  }
+ }
+}

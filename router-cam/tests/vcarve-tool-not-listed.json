@@ -1,0 +1,11 @@
+{
+ "entry": "vcarve",
+ "params": {
+  "bit": "9"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "any",
+  "message": "bit"
+ }
+}

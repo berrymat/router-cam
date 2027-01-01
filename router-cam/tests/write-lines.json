@@ -1,0 +1,21 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "lines-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "lines-1-T3.nc",
+     "lines-2-T1.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/lines-1-T3.nc",
+   "gcode/lines-2-T1.nc",
+   "gcode/lines.svg",
+   "gcode/lines-cut.png"
+  ]
+ }
+}

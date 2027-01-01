@@ -1,0 +1,15 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "panels-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "panels.nc"
+    ],
+    "ops": 7
+   }
+  }
+ }
+}

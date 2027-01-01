@@ -1,0 +1,23 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "sign-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "tool_changes": 1,
+    "picture": "sign.svg",
+    "files": [
+     "sign-1-T3.nc",
+     "sign-2-T1.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/sign-1-T3.nc",
+   "gcode/sign-2-T1.nc",
+   "gcode/sign.svg",
+   "gcode/sign-cut.png"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "entry": "tool",
+ "params": {
+  "number": 5,
+  "kind": "bowl bit",
+  "diameter": 19.05,
+  "corner_radius": 6.35
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "did": "tool 5"
+   }
+  }
+ }
+}

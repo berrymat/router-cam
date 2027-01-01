@@ -1,0 +1,13 @@
+{
+ "entry": "parts",
+ "params": {
+  "bodies": [
+   "Frame"
+  ]
+ },
+ "design": "door.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "rebates) in both of its faces"
+ }
+}

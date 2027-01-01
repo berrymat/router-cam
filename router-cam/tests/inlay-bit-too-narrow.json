@@ -1,0 +1,13 @@
+{
+ "entry": "inlay",
+ "params": {
+  "tool": 3,
+  "depth": 12,
+  "plug_start": 6
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "wide at the top"
+ }
+}

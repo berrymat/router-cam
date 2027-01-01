@@ -1,0 +1,11 @@
+{
+ "entry": "pocket",
+ "params": {
+  "tool": 3
+ },
+ "design": "rounded-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "is a roundover bit, which is for rounding edges over"
+ }
+}

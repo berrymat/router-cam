@@ -1,0 +1,23 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "rounded-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "files": [
+     "rounded-1-T2.nc",
+     "rounded-2-T3.nc",
+     "rounded-3-T1.nc"
+    ]
+   }
+  },
+  "files": [
+   "gcode/rounded-1-T2.nc",
+   "gcode/rounded-2-T3.nc",
+   "gcode/rounded-3-T1.nc",
+   "gcode/rounded.svg",
+   "gcode/rounded-cut.png"
+  ]
+ }
+}

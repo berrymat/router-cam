@@ -1,0 +1,11 @@
+{
+ "entry": "drill",
+ "params": {
+  "tool": 7
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "no tool 7"
+ }
+}

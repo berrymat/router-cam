@@ -1,0 +1,17 @@
+{
+ "entry": "vcarve",
+ "params": {
+  "picks": [
+   {
+    "type": "profile",
+    "sketch": 1,
+    "index": 99
+   }
+  ]
+ },
+ "design": "sign-job.sc",
+ "expect": {
+  "error": "any",
+  "message": "no longer in the sketch"
+ }
+}

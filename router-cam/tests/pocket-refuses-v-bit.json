@@ -1,0 +1,11 @@
+{
+ "entry": "pocket",
+ "params": {
+  "tool": 3
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "needs an end mill"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "entry": "import-job",
+ "params": {
+  "job": {}
+ },
+ "design": "plate.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "storage.get"
+ }
+}

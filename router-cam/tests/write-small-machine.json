@@ -1,0 +1,9 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "small-machine-job.sc",
+ "expect": {
+  "error": "command_failed",
+  "message": "more than the machine's 150 mm of travel"
+ }
+}

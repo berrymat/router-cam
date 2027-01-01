@@ -1,0 +1,12 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "small-machine-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": false
+   }
+  }
+ }
+}

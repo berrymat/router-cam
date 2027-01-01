@@ -1,0 +1,11 @@
+{
+ "entry": "remove-op",
+ "params": {
+  "row": null
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "select an operation"
+ }
+}

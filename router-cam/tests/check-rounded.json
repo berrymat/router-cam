@@ -1,0 +1,13 @@
+{
+ "entry": "check",
+ "params": {},
+ "design": "rounded-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ok": true,
+    "ops": 6
+   }
+  }
+ }
+}

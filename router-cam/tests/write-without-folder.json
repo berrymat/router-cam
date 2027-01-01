@@ -1,0 +1,9 @@
+{
+ "entry": "write",
+ "params": {},
+ "design": "plate-job.sc",
+ "grants": {},
+ "expect": {
+  "error": "permission_denied"
+ }
+}

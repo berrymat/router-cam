@@ -1,0 +1,24 @@
+{
+  "entry": "pocket",
+  "params": {
+    "picks": [
+      {
+        "type": "profile",
+        "sketch": 1,
+        "index": 1
+      }
+    ],
+    "bit": "1",
+    "rest_bit": "2",
+    "depth": 3
+  },
+  "design": "plate-job.sc",
+  "expect": {
+    "reply": {
+      "result": {
+        "ops": 5,
+        "did": "pocket picked shapes"
+      }
+    }
+  }
+}

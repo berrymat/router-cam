@@ -1,0 +1,11 @@
+{
+ "entry": "inlay",
+ "params": {
+  "tool": 1
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "carved with a V-bit"
+ }
+}

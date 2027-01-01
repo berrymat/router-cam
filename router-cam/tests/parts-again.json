@@ -1,0 +1,21 @@
+{
+ "entry": "parts",
+ "params": {
+  "bodies": [
+   "Base"
+  ],
+  "corners": "t-bone"
+ },
+ "design": "panels-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "parts": [
+     "Base"
+    ],
+    "added": 4,
+    "ops": 7
+   }
+  }
+ }
+}

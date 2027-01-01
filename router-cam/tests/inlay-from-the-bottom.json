@@ -1,0 +1,12 @@
+{
+ "entry": "inlay",
+ "params": {
+  "tool": 3,
+  "face": "bottom"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "an inlay is cut from the top of its board"
+ }
+}

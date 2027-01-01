@@ -1,0 +1,8 @@
+{
+ "entry": "library-tools",
+ "params": {},
+ "expect": {
+  "error": "unsupported",
+  "message": "library is empty"
+ }
+}
