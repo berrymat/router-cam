@@ -29,6 +29,9 @@ Nothing moves. Open each file and look at the 3D view on the **RUN** screen.
 - [ ] Each file opens without an error.
 - [ ] The path looks like the shape in the table.
 
+The view also draws a box round the whole path and a slanting line from the X0 Y0 corner. The line is
+the move to the start, not a cut.
+
 ## Stage 2: in the air, no bit, spindle off
 
 **Set up**
@@ -54,26 +57,35 @@ Nothing moves. Open each file and look at the 3D view on the **RUN** screen.
 
 ## Stage 3: the tool change, still in the air
 
-**Skip this if your machine has an automatic tool changer.** The file asks for T1 and T2, and the
-machine would go and fetch them.
+**Only for machines that already use Manual tool changes with a tool setter.** RTS-X doesn't allow
+Manual mode until a tool setter is configured, so without one, go on to stage 4. Skip this stage too
+if your machine has an automatic tool changer: the file asks for T1 and T2, and the machine would
+go and fetch them.
 
-Keep the bit out, the spindle on None and the same zeros. Set **Tool Change Mode** to **Manual**
-and **turn the tool setter off** (untick **Enable Tool Setter**). Look at your **Manual Tool
-Change Position**: the machine will travel there, so that way must be clear.
+**This stage needs a bit in the spindle**, because the machine will go down to the tool setter to
+measure it. Any bit you normally measure there will do. Nothing is cut.
 
-Run `test-3-change.nc`. Don't fit or change anything when it asks; just carry on. Please note:
+1. Leave the spindle on **None**. Fit the bit.
+2. Turn your tool setter back on if you had it off, and set **Tool Change Mode** to **Manual**.
+3. Measure the bit on the tool setter as you normally do.
+4. Zero X and Y where you had them in stage 2, clear of the tool setter. Zero Z again with the **tip of
+   the bit at least 50 mm above** the table and everything on it.
+5. Check that the way to your **Manual Tool Change Position** and to the tool setter is clear.
+
+Run `test-3-change.nc`. When it asks for a tool, leave the same bit in and carry on. Please note:
 
 - [ ] Does it stop at the first tool (T1), before any cutting?
 - [ ] Does it stop again between the left and right pockets (T2)?
 - [ ] What does the screen say, and what do you press to carry on?
-- [ ] After carrying on, does it go to the right place, at the right height?
+- [ ] Does it measure the bit each time?
+- [ ] After carrying on, does it go to the right place, at the same height as before?
 
 ## Stage 4: a shallow cut in scrap
 
 Only if stage 2 went exactly as described.
 
 1. Set **Tool Change Mode** to **Disabled** again and your **spindle** back to its normal setting.
-2. Fix down a flat piece of scrap wood or MDF, at least 12 mm thick and 100 × 100 mm. Larger is
+2. Take out any bit left from stage 3. Fix down a flat piece of scrap wood or MDF, at least 12 mm thick and 100 × 100 mm. Larger is
    easier to clamp.
 3. Keep clamps outside the 100 × 100 mm square and off the way to it. **The machine travels to the
    start only 10 mm above the board**, from wherever it is parked, so park it near X0 Y0 first.
