@@ -590,6 +590,10 @@ pub fn normalise(doc: &Value) -> Value {
     if let Some(last) = doc.get("last_id").filter(|v| v.is_object()) {
         job["last_id"] = last.clone();
     }
+    // the steps of the design that show the stock and X0 Y0, by what they show
+    if let Some(drawn) = doc.get("drawn").filter(|v| v.is_object()) {
+        job["drawn"] = drawn.clone();
+    }
     job
 }
 
@@ -2556,6 +2560,7 @@ fn lay(job: &Value, sketches: &HashMap<String, Value>, extents: &HashMap<String,
     let mut bounds = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
     let mut fit_notes: Vec<String> = Vec::new();
     for name in sketches_needed(job) {
+        go_on()?;
         let data = sketches.get(&name).ok_or_else(|| format!("the design has no sketch named {name}"))?;
         // lines that close no shape matter only to an engraving along them
         let has_line = |o: &Value| o["picked"].as_array().is_some_and(|ps| ps.iter().any(|p| p["line"].is_string()));

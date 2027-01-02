@@ -58,10 +58,13 @@ const PREVIEW: &str = "CAM preview";
 const MOST_WALLS: usize = 200;
 /// How long the check after a change may take, ms.
 const QUICK_MS: u64 = 3000;
-/// The most curves a sketch, or edges a panel's body, may have for that check, and the most panels:
-/// each curve takes about half a KiB of the 1 MiB reply, and each panel two of the 256 calls.
+/// The most curves a sketch, or edges a panel's body, may have for that check, and the most panels.
 const QUICK_CURVES: u64 = 700;
 const QUICK_PARTS: usize = 60;
+/// The most bytes a sketch's reply may come to by `sketch_bytes`, which guesses high: 1 MiB ends the run.
+const QUICK_BYTES: u64 = 900_000;
+/// The calls to the app to keep for after that check's reading: the stock's body and the panel.
+const CALLS_AFTER: u64 = 20;
 /// The cuts the Operations tab has a button for.
 const FORMS: [&str; 4] = ["profile", "pocket", "drill", "vcarve"];
 const MANIFEST: &str = include_str!("../../router-cam/plugin.json");
@@ -133,6 +136,11 @@ fn save(job: &Value) -> Result<(), PluginError> {
     run("storage.set", json!({"document": job})).map(|_| ())
 }
 
+/// Did the plugin draw this body of `document.inspect` itself? By the step that made it, so also once it was renamed.
+fn is_own(job: &Value, body: &Value) -> bool {
+    body["name"].as_str().is_some_and(|n| OWN_BODIES.contains(&n)) || (body["feature"].is_u64() && OWN_BODIES.iter().any(|own| job["drawn"][*own] == body["feature"]))
+}
+
 /// The names of the design's sketches, but for those the plugin draws itself.
 fn sketch_names() -> Result<Vec<String>, PluginError> {
     let doc = run("document.inspect", json!({"measure": false, "sketches": false, "timeline": false, "bodies": false}))?;
@@ -171,7 +179,7 @@ fn gather(job: &Value, meshes: bool) -> Result<Result<Inputs, String>, PluginErr
     }
     let parts = camjob::part_bodies(job);
     if !parts.is_empty() {
-        let known = body_names()?;
+        let known = body_names(job)?;
         let mut panels = HashMap::new();
         for body in parts.into_iter().filter(|b| known.contains(b)) {
             let flat = read_panel(&body)?;
@@ -192,7 +200,7 @@ fn gather(job: &Value, meshes: bool) -> Result<Result<Inputs, String>, PluginErr
     let (mut bodies, mut extents) = (HashMap::new(), HashMap::new());
     for name in camjob::bodies_needed(job) {
         // "" is the design's first body; a body that is not there is left for the build to name
-        let known = body_names()?;
+        let known = body_names(job)?;
         let body = if name.is_empty() { known.first().cloned() } else { known.iter().find(|b| **b == name).cloned() };
         let Some(body) = body else { continue };
         if meshes {
@@ -250,16 +258,35 @@ fn build_from(job: &Value, inputs: &Inputs) -> Result<Builds, String> {
     Ok(Builds { built, sheets: on, labels, many_sheets, turned: turned.clone() })
 }
 
-/// Can everything the job cuts be read without going past the 1 MiB a reply may be? A read that
-/// does ends the whole run, whatever the plugin makes of the refusal, and the change with it.
+/// About how many bytes `sketch.inspect` answers with for this sketch of `document.inspect` with
+/// `sketch_counts`; more than it does in truth. A spline is one curve however many points it has.
+/// None when the counts are not there.
+fn sketch_bytes(sketch: &Value) -> Option<u64> {
+    [("curves", 480), ("points", 200), ("constraints", 150), ("profiles", 260)].iter().map(|(k, each)| Some(sketch[*k].as_u64()? * each)).sum()
+}
+
+/// May this sketch be read after a change?
+fn small_sketch(sketch: &Value) -> bool {
+    sketch["curves"].as_u64().is_some_and(|n| n <= QUICK_CURVES) && sketch_bytes(sketch).is_some_and(|n| n <= QUICK_BYTES)
+}
+
+/// Can everything the job cuts be read without going past the 1 MiB a reply may be, or the calls
+/// this run has left? Either ends the whole run, whatever the plugin makes of the refusal, and the
+/// change with it.
 fn readable(job: &Value) -> bool {
-    let parts = camjob::part_bodies(job);
+    let (parts, sketches) = (camjob::part_bodies(job), camjob::sketches_needed(job));
+    // two calls for each panel and each model, one for each sketch
+    let calls = (2 * parts.len() + 2 * camjob::bodies_needed(job).len() + sketches.len()) as u64 + CALLS_AFTER;
+    let used = control::usage();
+    if parts.len() > QUICK_PARTS || used.host_calls_used + calls > used.host_calls_limit {
+        return false;
+    }
     // (a body's edges are counted only when it is measured)
-    let Ok(doc) = run("document.inspect", json!({"measure": !parts.is_empty(), "sketches": false, "timeline": false, "bodies": !parts.is_empty()})) else { return false };
-    let small = |list: &str, names: &[String], count: &str, most: u64| {
-        doc[list].as_array().map_or(true, |all| all.iter().filter(|i| names.iter().any(|n| i["name"] == json!(n))).all(|i| i[count].as_u64().is_some_and(|n| n <= most)))
+    let Ok(doc) = run("document.inspect", json!({"measure": !parts.is_empty(), "sketches": false, "sketch_counts": true, "timeline": false, "bodies": !parts.is_empty()})) else { return false };
+    let small = |list: &str, names: &[String], is: &dyn Fn(&Value) -> bool| {
+        doc[list].as_array().map_or(true, |all| all.iter().filter(|i| names.iter().any(|n| i["name"] == json!(n))).all(is))
     };
-    parts.len() <= QUICK_PARTS && small("sketches", &camjob::sketches_needed(job), "curves", QUICK_CURVES) && small("bodies", &parts, "edges", QUICK_CURVES)
+    small("sketches", &sketches, &small_sketch) && small("bodies", &parts, &|b| b["edges"].as_u64().is_some_and(|n| n <= QUICK_CURVES))
 }
 
 /// The check after a change: it must never cost the change itself, nor keep the user waiting, so
@@ -277,9 +304,9 @@ fn quick_build(job: &Value, inputs: &Inputs) -> Option<Result<Builds, String>> {
 /// Draws the stock as a see-through body with its X0 Y0 marked, puts them right, or takes them
 /// away, as the job says. What stands in the way is a note for the panel: it must not cost the
 /// change that was made.
-fn draw_stock(job: &Value, inputs: &Inputs) -> Result<Option<String>, PluginError> {
+fn draw_stock(job: &mut Value, inputs: &Inputs) -> Result<Option<String>, PluginError> {
     let Some(wanted) = camjob::shows_stock(job) else { return Ok(None) };
-    let doc = run("document.inspect", json!({"measure": false, "sketches": false, "timeline": true, "bodies": false}))?;
+    let doc = run("document.inspect", json!({"measure": false, "sketches": false, "sketch_counts": true, "timeline": true, "bodies": false}))?;
     let board = if wanted {
         // with nothing to cut yet, the sketch a first cut would take stands for the drawing
         let uncut = if job["ops"].as_array().map_or(true, Vec::is_empty) { first_sketch_extents(&doc)? } else { None };
@@ -292,7 +319,12 @@ fn draw_stock(job: &Value, inputs: &Inputs) -> Result<Option<String>, PluginErro
     } else {
         None
     };
-    let step = |name: &str, kind: &str| doc["timeline"].as_array().and_then(|t| t.iter().find(|f| f["name"] == name && f["type"] == kind));
+    // a step it drew before, by its id, which a rename leaves as it is; else by its name, as up to 0.53.2
+    let drawn = job["drawn"].clone();
+    let step = |name: &str, kind: &str| {
+        let steps = || doc["timeline"].as_array().into_iter().flatten().filter(|f| f["type"] == kind);
+        steps().find(|f| f["id"].is_u64() && f["id"] == drawn[name]).or_else(|| steps().find(|f| f["name"] == name))
+    };
     let (old, mark, sketched) = (step(camjob::STOCK_BODY, "BoxFeature"), step(camjob::ZERO_MARK, "ConeFeature"), step(camjob::ZERO_MARK, "Sketch"));
     if old.is_none() && mark.is_none() && sketched.is_none() && board.is_none() {
         return Ok(None);
@@ -308,7 +340,7 @@ fn draw_stock(job: &Value, inputs: &Inputs) -> Result<Option<String>, PluginErro
         return Ok(Some(format!("the {} body is not brought up to date while {why}: press Show path afterwards", camjob::STOCK_BODY)));
     }
     let edit = |command: &str, args: Value| match commands::run(command, &args.to_string()) {
-        Ok(_) => Ok(None),
+        Ok(_) => Ok(None::<String>),
         Err(PluginError::CommandFailed(f)) => Ok(Some(format!("the {} body could not be brought up to date: {}", camjob::STOCK_BODY, f.reason))),
         Err(e) => Err(e),
     };
@@ -324,12 +356,17 @@ fn draw_stock(job: &Value, inputs: &Inputs) -> Result<Option<String>, PluginErro
                 return Ok(Some(note));
             }
         }
+        if !drawn.is_null() {
+            job["drawn"] = Value::Null;
+            save(job)?;
+        }
         return Ok(None);
     };
-    // a body of the plugin's own: made, or changed in place so that it keeps its look and stays
-    // hidden when the user hid it, or left alone when nothing about it changes
-    let put = |now: Option<&Value>, name: &str, command: &str, mut args: Value, look: Value| -> Result<Option<String>, PluginError> {
+    // a body of the plugin's own: made, or changed in place so that it keeps its look and its name and
+    // stays hidden when the user hid it, or left alone when nothing about it changes
+    let mut put = |now: Option<&Value>, name: &str, command: &str, mut args: Value, look: Value| -> Result<Option<String>, PluginError> {
         if let Some(f) = now {
+            job["drawn"][name] = f["id"].clone();
             let is = run("timeline.inspect", json!({"feature": f["id"]}))?["definition"].take();
             let num = |v: &Value| v.as_f64().or_else(|| v.as_str().and_then(|s| s.parse().ok()));
             let same = |a: &Value, b: &Value| matches!((num(a), num(b)), (Some(a), Some(b)) if (a - b).abs() < 1e-3);
@@ -340,28 +377,36 @@ fn draw_stock(job: &Value, inputs: &Inputs) -> Result<Option<String>, PluginErro
             if unchanged {
                 return Ok(None);
             }
-            args["body_name"] = json!(name);
+            args["body_name"] = json!(is["body_names"][0].as_str().unwrap_or(name));
             return edit("timeline.redefine", json!({"feature": f["id"], "command": command, "params": args}));
         }
         args["name"] = json!(name);
         args["body_name"] = json!(name);
-        if let Some(note) = edit(command, args)? {
-            return Ok(Some(note));
-        }
+        let made: Value = match commands::run(command, &args.to_string()) {
+            Ok(reply) => serde_json::from_str(&reply).unwrap_or_default(),
+            Err(PluginError::CommandFailed(f)) => return Ok(Some(format!("the {} body could not be drawn: {}", camjob::STOCK_BODY, f.reason))),
+            Err(e) => return Err(e),
+        };
+        job["drawn"][name] = made["feature"].clone();
+        // another body may have the name: the app then gives this one another
         let mut look = look;
-        look["bodies"] = json!([name]);
+        look["bodies"] = json!([made["bodies"][0].as_str().unwrap_or(name)]);
         edit("appearance.assign", look)
     };
     let r = |v: f64| (v * 1000.0).round() / 1000.0;
     let (corner, size, zero) = (board.corner.map(r), board.size.map(r), board.zero.map(r));
     let args = json!({"length": size[0], "width": size[1], "height": size[2], "corner": corner});
-    if let Some(note) = put(old, camjob::STOCK_BODY, "solid.box", args, json!({"color": STOCK_LOOK.0, "opacity": STOCK_LOOK.1}))? {
-        return Ok(Some(note));
-    }
+    let mut note = put(old, camjob::STOCK_BODY, "solid.box", args, json!({"color": STOCK_LOOK.0, "opacity": STOCK_LOOK.1}))?;
     // a cone standing on its tip, like a bit brought down to X0 Y0
     let tall = r((size[0].min(size[1]) * 0.15).clamp(ZERO_TALL.0, ZERO_TALL.1));
     let args = json!({"base": [zero[0], zero[1], r(zero[2] + tall)], "radius": r(tall * 0.3), "height": -tall});
-    put(mark, camjob::ZERO_MARK, "solid.cone", args, json!({"color": ORIGIN_INK.0}))
+    if note.is_none() {
+        note = put(mark, camjob::ZERO_MARK, "solid.cone", args, json!({"color": ORIGIN_INK.0}))?;
+    }
+    if job["drawn"] != drawn {
+        save(job)?;
+    }
+    Ok(note)
 }
 
 /// The extents of the sketch a new cut takes when none is named: the design's first. None when
@@ -369,7 +414,7 @@ fn draw_stock(job: &Value, inputs: &Inputs) -> Result<Option<String>, PluginErro
 fn first_sketch_extents(doc: &Value) -> Result<Option<[f64; 4]>, PluginError> {
     let first = doc["sketches"].as_array().and_then(|all| all.iter().find(|s| s["name"].as_str().is_some_and(|n| !OWN_SKETCHES.contains(&n))));
     match first {
-        Some(s) if s["curves"].as_u64().is_some_and(|n| n <= QUICK_CURVES) => Ok(camjob::sketch_extents(&run("sketch.inspect", json!({"sketch": s["id"]}))?)),
+        Some(s) if small_sketch(s) => Ok(camjob::sketch_extents(&run("sketch.inspect", json!({"sketch": s["id"]}))?)),
         _ => Ok(None),
     }
 }
@@ -457,12 +502,21 @@ impl Builds {
     }
 }
 
+/// The one of these bodies, if any, that the plugin drew itself.
+fn own_among(job: &Value, names: &[String]) -> Result<Option<String>, PluginError> {
+    if names.is_empty() {
+        return Ok(None);
+    }
+    let doc = run("document.inspect", json!({"measure": false, "sketches": false, "timeline": false, "bodies": true}))?;
+    Ok(names.iter().find(|n| doc["bodies"].as_array().is_some_and(|all| all.iter().any(|b| b["name"] == json!(n) && is_own(job, b)))).cloned())
+}
+
 /// The names of the design's bodies that are shown, but for those the plugin draws itself.
-fn body_names() -> Result<Vec<String>, PluginError> {
+fn body_names(job: &Value) -> Result<Vec<String>, PluginError> {
     let doc = run("document.inspect", json!({"measure": false, "sketches": false, "timeline": false, "bodies": true}))?;
     Ok(doc["bodies"]
         .as_array()
-        .map(|b| b.iter().filter(|b| b["visible"].as_bool() != Some(false) && !b["name"].as_str().is_some_and(|n| OWN_BODIES.contains(&n))).filter_map(|b| b["name"].as_str().map(String::from)).collect())
+        .map(|b| b.iter().filter(|b| b["visible"].as_bool() != Some(false) && !is_own(job, b)).filter_map(|b| b["name"].as_str().map(String::from)).collect())
         .unwrap_or_default())
 }
 
@@ -869,12 +923,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     }
                 }
                 let mut params = if is_op { form_params(&entry, &params, &job)? } else { params };
-                if let Some(own) = params["body"].as_str().filter(|b| entry == "relief" && OWN_BODIES.contains(b)) {
+                let body: Vec<String> = params["body"].as_str().filter(|_| entry == "relief").map(String::from).into_iter().collect();
+                if let Some(own) = own_among(&job, &body)? {
                     return Err(invalid("body", format!("{own} shows where the board is, and is not a model to carve: pick another body")));
                 }
                 // a new relief is given its body by name, so that it stays with it
                 if entry == "relief" && params["id"].is_null() && params["body"].as_str().map_or(true, |b| b.trim().is_empty()) {
-                    if let Some(body) = body_names()?.into_iter().next() {
+                    if let Some(body) = body_names(&job)?.into_iter().next() {
                         params["body"] = json!(body);
                     }
                 }
@@ -888,7 +943,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     // the app throws the run away; until then it shows the board of the Stock form
                     if entry == "setup" && readable(&job) {
                         if let Ok(inputs) = gather(&job, false)? {
-                            draw_stock(&job, &inputs)?;
+                            draw_stock(&mut job, &inputs)?;
                         }
                     }
                     return Ok(json!({"did": did}).to_string());
@@ -924,13 +979,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 return Ok(reply.to_string());
             }
             "parts" => {
-                let known = body_names()?;
+                let known = body_names(&job)?;
                 // names, or the selection references a pick gives
                 let picked: Vec<String> = params["bodies"]
                     .as_array()
                     .map(|a| a.iter().filter_map(|b| b.as_str().or_else(|| b["name"].as_str())).map(String::from).collect())
                     .unwrap_or_default();
-                if let Some(own) = picked.iter().find(|b| OWN_BODIES.contains(&b.as_str())) {
+                if let Some(own) = own_among(&job, &picked)? {
                     return Err(invalid("bodies", format!("{own} shows where the board is, and is not a part to cut: pick the parts only")));
                 }
                 if let Some(missing) = picked.iter().find(|b| !known.contains(b)) {
@@ -1001,7 +1056,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             // and the app lets a plugin read only its own data, so a script reads that and hands it over.
             "import_job" => {
                 camjob::importable(&job, &params).map_err(|e| invalid("job", e))?;
+                // the steps that show the stock are this design's own, not those of the job's design
+                let drawn = job["drawn"].take();
                 job = camjob::normalise(&params["job"]);
+                job["drawn"] = drawn; // (null, when there are none, is as good as left out)
                 save(&job)?;
                 let (ops, tools) = (job["ops"].as_array().map_or(0, Vec::len), job["tools"].as_array().map_or(0, Vec::len));
                 extra.push(("Imported".into(), format!("{ops} operations and {tools} tools")));
@@ -1159,7 +1217,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let inputs = gather(&job, true)?.map_err(build_error)?;
                 let all = build_from(&job, &inputs).map_err(build_error)?;
                 control::progress(0.5, "Drawing the toolpath");
-                let stock_note = draw_stock(&job, &inputs)?;
+                let stock_note = draw_stock(&mut job, &inputs)?;
                 let doc = run("document.inspect", json!({"measure": false, "sketches": false, "timeline": false, "bodies": false}))?;
                 let old = doc["sketches"].as_array().map_or(false, |s| s.iter().any(|s| s["name"] == TOOLPATH));
                 if old {
@@ -1283,7 +1341,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             extra.splice(0..0, rows);
         }
         let note = match &inputs {
-            Ok(inputs) => draw_stock(&job, inputs)?,
+            Ok(inputs) => draw_stock(&mut job, inputs)?,
             _ if changed && !small && camjob::shows_stock(&job) == Some(true) => Some(format!("the {} body is not brought up to date by itself in a job this big: press Show path", camjob::STOCK_BODY)),
             _ => None,
         };

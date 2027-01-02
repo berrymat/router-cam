@@ -11,7 +11,7 @@ The finished example is [workshop-sign.sc](workshop-sign.sc). The steps and the
 screenshots are from SolidCraft 0.63 with version 0.37.3 of the plugin, when it was
 still called sccam CAM: the panel's heading now reads Router CAM. Since 0.52 the Stock
 form folds its less used fields away and the **Operations** tab has more buttons than
-the pictures show.
+the pictures show. It needs SolidCraft 0.66 or newer.
 [steps/](steps/) holds the example part-way through: drawn only, and with its
 stock and tools set.
 
@@ -142,9 +142,11 @@ one drawn down from it lies in the board.
   corner at the sketch's origin.
 - It follows the job: change the stock or an operation and it is put right. After a change to
   the *drawing*, press **Show path**. A job with a very big sketch also needs **Show path**.
-- They are one step each in the history, and the plugin never cuts them.
-- Both are real bodies, so hide them in the Browser before you export or print the design.
-  They stay hidden.
+- They are one step each in the history, and the plugin never cuts them, also if you rename them.
+- Both are real bodies. **When you go on modelling, choose New Body in Extrude, or hide them in the
+  Browser first:** a Join can make your part one body with the board, and a Cut can go into it. Undo
+  takes that back.
+- Hide them too before you export or print the design. They stay hidden.
 - A job that needs several sheets shows the first one.
 - To be rid of it, switch off **Show the stock in the model** in the Stock form. If you only
   delete it, the next change draws it again.
@@ -396,7 +398,8 @@ Nothing has been written to disk yet.
 
 **After a change.** When you change the stock, a tool or an operation, the job is checked
 again by itself and the **Job** tab shows the new result. A job with a relief, with a
-sketch of more than 700 curves, or that takes more than a few seconds, is not: the tab then says "not checked as it is now: press
+sketch of more than 700 curves or of splines with thousands of points, with very many parts
+from bodies, or that takes more than a few seconds, is not: the tab then says "not checked as it is now: press
 Check". It says so too when you have just opened a design. The plugin is not told when
 you change the *drawing* or a body, so press **Check** after that. **Write G-code** always
 checks the job as it is before it writes anything.

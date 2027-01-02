@@ -147,8 +147,33 @@ def kept():
     is_("previewed", stock(r[-1]), [[-50, -30, -12], [150, 90, 0]])
     return "a preview draws it, hiding it lasts, one undo takes a change back, and an open sketch is left alone"
 
+def renamed():
+    # the plugin knows its bodies by the steps that made them, whatever they are called
+    size = dict(length=300, width=200, thickness=12)
+    look = lambda docs: [(f["name"], f["type"]) for f in docs["timeline"]]
+    side = cmd("solid.box", length=100, width=60, height=12, corner=[0, 0, 40], name="Side", body_name="Side")
+    r = design("renamed-body", [run("setup", **size), cmd("body.rename", body="CAM stock", name="Board"), cmd("body.rename", body="CAM zero", name="Tip"), side, run("parts"), cmd("storage.get", plugin="router-cam"),
+                                run("setup", thickness=15), LOOK])
+    sketches = {o["sketch"] for o in [d for d in r if "document" in d][0]["document"]["ops"]}
+    assert sketches and all(s.startswith("body:Side") for s in sketches), sketches
+    is_("the names stay", sorted(b["name"] for b in r[-1]["bodies"]), ["Board", "Side", "Tip"])
+    is_("and it follows", [round(b["bbox"]["min"][2], 2) for b in r[-1]["bodies"] if b["name"] == "Board"], [-15])
+    design("renamed-part", [run("setup", **size), cmd("body.rename", body="CAM stock", name="Board"), side, run("parts", bodies=["Board"])], fails="is not a part to cut")
+    design("renamed-relief", [run("setup", **size), cmd("body.rename", body="CAM stock", name="Board"), block, ball, run("relief", tool=2, body="Board")], fails="is not a model to carve")
+    r = design("renamed-step", plate + [run("setup", thickness=12), cmd("timeline.rename", feature="CAM stock", name="Board"), cmd("timeline.rename", feature="CAM zero", name="Tip"), run("setup", thickness=15), LOOK,
+                                        run("setup", show_stock=False), LOOK, run("setup", show_stock=True), LOOK])
+    docs = [d for d in r if "bodies" in d and "timeline" in d]
+    is_("one step each", look(docs[0]), [("Plate", "Sketch"), ("Board", "BoxFeature"), ("Tip", "ConeFeature")])
+    is_("changed in place", stock(docs[0]), [[0, 0, -15], [100, 60, 0]])
+    is_("switched off", look(docs[1]), [("Plate", "Sketch")])
+    is_("and on again", look(docs[2]), [("Plate", "Sketch"), ("CAM stock", "BoxFeature"), ("CAM zero", "ConeFeature")])
+    # another body has the name already: the board gets another, and is still no part
+    r = design("name-taken", [cmd("solid.cylinder", radius=5, height=5, base=[500, 0, 0], name="Peg", body_name="CAM stock"), run("setup", **size), side, run("parts"), cmd("storage.get", plugin="router-cam")])
+    is_("parts beside a taken name", {o["sketch"].split("/")[0] for o in r[-1]["document"]["ops"]}, {"body:Side"})
+    return "renamed, they still are the plugin's own: followed in place, and neither a part nor a model"
+
 with ThreadPoolExecutor(4) as pool:
-    jobs = [pool.submit(f) for f in (follows, uncut, marked, relief, parts, kept)]
+    jobs = [pool.submit(f) for f in (follows, uncut, marked, relief, parts, kept, renamed)]
 bad = 0
 for j in jobs:
     if j.exception():

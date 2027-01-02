@@ -24,12 +24,24 @@ json.dump([{"command": "sketch.create", "params": {"plane": "XY", "name": "Plate
 rings = [{"command": "sketch.line", "params": {"closed": True, "points": [[round(r * math.cos(math.tau * j / 400), 4), round(r * math.sin(math.tau * j / 400), 4)] for j in range(400)]}} for r in range(200, 320, 10)]
 json.dump([{"command": "sketch.create", "params": {"plane": "XY", "name": "Big"}}, *rings, {"command": "sketch.finish", "params": {}},
            run("profile", {"tabs": 0}), run("setup", {"safe_z": 12}), run("remove-op", {"row": "op1"})], open(t + "/big.json", "w"))
+# few curves, but splines of very many points
+art = [{"command": "sketch.spline.fit_point", "params": {"periodic": True, "points": [[round(r * math.cos(math.tau * j / 480), 6), round(r * math.sin(math.tau * j / 480), 6)] for j in range(480)]}} for r in range(200, 380, 10)]
+json.dump([{"command": "sketch.create", "params": {"plane": "XY", "name": "Art"}}, *art, {"command": "sketch.finish", "params": {}},
+           run("profile", {"tabs": 0}), run("setup", {"safe_z": 12}), run("remove-op", {"row": "op1"})], open(t + "/art.json", "w"))
+# many bodies for Parts from bodies to look at: reading the parts again for the check would be too many calls
+box = lambda i: {"command": "solid.box", "params": {"length": 40, "width": 30, "height": 12, "corner": [i % 10 * 60, i // 10 * 50, 40], "name": f"P{i}", "body_name": f"P{i}"}}
+ball = lambda i: {"command": "solid.sphere", "params": {"center": [i % 10 * 60, 600 + i // 10 * 50, 60], "radius": 10, "name": f"B{i}", "body_name": f"B{i}"}}
+json.dump([run("setup", {"thickness": 12}), *map(box, range(50)), *map(ball, range(30)), run("parts", {})], open(t + "/many.json", "w"))
 PY
 for n in first second; do
   $C run "$T/$n.json" --save "$T/$n.sc" > "$T/log" 2>&1 || { tail -c 1200 "$T/log"; exit 1; }
 done
 $C run "$T/big.json" > "$T/log" 2>&1 || { tail -c 600 "$T/log"; exit 1; }
 echo "pass  a job on a sketch too big to read can still be changed"
+$C run "$T/art.json" > "$T/log" 2>&1 || { tail -c 600 "$T/log"; exit 1; }
+echo "pass  also when it is its splines' points that are many"
+$C run "$T/many.json" > "$T/log" 2>&1 || { tail -c 600 "$T/log"; exit 1; }
+echo "pass  parts are made from a design of many bodies, checked or not"
 solidcraft-cli exec --in "$T/second.sc" storage.get '{"plugin": "router-cam"}' > "$T/job.json"
 python3 -I - "$T/job.json" <<'PY'
 import json, sys
