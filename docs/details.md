@@ -14,8 +14,9 @@ that dialog is where its G-code folder is chosen and approved.
 
 From 0.26.1 the ribbon's **CAM** button is a drop-down again: Show the CAM panel,
 Check the job, Show the toolpath, Write G-code. On SolidCraft 0.62.0 or newer each
-runs at once. The plugin needs SolidCraft 0.62.0 or newer (`min_host_version`): the
-`import-job` entry keeps itself off the ribbon with `host_ui`, which older versions refuse.
+runs at once. The plugin needs SolidCraft 0.66.0 or newer (`min_host_version`): the
+quick check after a change asks what the run has used so far (`control.usage`), which older
+versions do not answer.
 
 ## From sccam CAM to Router CAM
 
@@ -92,6 +93,34 @@ so it is undoable and travels with the `.sc` file.
 - **Save tools**, **From library** and **Forget tool** keep a set of tools in the user's own
   settings (`user-storage`), shared between designs; a design with no job starts
   with them.
+- **The machine** is kept there too: every Stock form applied stores its machine settings
+  (`camjob::MACHINE_KEYS`), and a design with no job starts with them. Kept settings this version
+  refuses are ignored. Scripts that run `setup` store them as well: give a script that must not
+  touch the user's a `SOLIDCRAFT_SETTINGS_DIR` of its own, as `make-test-design.sh` does.
+- **A change is checked at once** (`quick_build`): every entry that changes the job answers with
+  `check`: `passed`, `not passed` or `not checked`. The check must never cost the change itself, so
+  it gives up after 3 s or a quarter of the run's fuel (`control.usage`, read between shapes,
+  operations and lines of G-code through `camjob::stop_when`), and a job with a relief is left out.
+  So is one that `readable` turns down, because a reply over 1 MiB, or a 257th call to the app, ends
+  the run and the change with it: a sketch of more than 700 curves or a guessed 900 kB (`sketch_bytes`:
+  a spline is one curve however many points it has), more than 60 panels, or more to read than the
+  calls the run has left.
+  Check, Show path and Write G-code always run to the end.
+- **The stock as a body** (`draw_stock`): the box `CAM stock`, made with `solid.box` and changed in place
+  with `timeline.redefine`, so it stays one step of the history and keeps its look. Its place comes from
+  `camjob::board`, which shares `lay` and `datum` with the build. It is drawn after every change once the
+  stock has `show_stock` (set by the first `setup`; a job from before 0.53 has none until then), and by
+  Show path; Check and Write G-code leave the design as it is. A job the plugin cannot safely read after a
+  change (`readable`), an open sketch or a rolled back history leaves it as it was, with a note.
+  X0 Y0 is marked on it by the cone `CAM zero` (a body: a live preview shows no sketches, and lines at the
+  sketch's origin would lie along the app's axes). With no operation
+  yet, the first sketch stands for the drawing (`first_sketch_extents`); the build itself never does that.
+  `sketch_names` leaves out the sketches the plugin draws, so a first cut never takes one of them.
+  `body_names` leaves the body out, so it is neither a part nor a model. Both bodies are known by the
+  step that made them (`drawn` in the job holds its id), so renaming a body or a step changes nothing.
+  They are ordinary bodies, though: a Join or a Cut that names no bodies takes the board too, and the
+  app has no way to keep a body out of that short of a component of its own. `test-stock-body.sh` tests all this.
+- **Duplicate** (`duplicate-op`) copies an operation in after itself; from the panel its form opens too.
 - **Write G-code** also writes a drawing of the job (`<name>.svg`, opens in a browser or
   Preview): the sketch, what each operation cuts at the tool's width (darker is
   deeper, tabs show as lighter gaps), rapid moves, where X0 Y0 is, and the list
@@ -420,7 +449,7 @@ straight down can reach. It needs no sketch.
   the sketch, "model +T1" when a roughing tool is named ("in Edge +T1" with a boundary
   sketch Edge), and "full" or the deepest cut.
   Every operation's button runs the operation's own entry (a click opens the form); there
-  are no `add-*` entries any more, so 25 of the 32 a plugin may have are used.
+  are no `add-*` entries any more, so 27 of the 32 a plugin may have are used.
 - **Boundary sketch.** Name a sketch in the form and the carving keeps to its closed
   shapes; the rest of the model is left uncut. A shape drawn inside a shape is a hole in
   it and is left standing (shapes are counted from the outside in: carved, left, carved).
@@ -677,7 +706,7 @@ Qt's painting of a label and of the progress bar); the file open at the first cr
 - `router-cam-core/` is the CAM code, a plain library: `sketch.rs` reads `sketch.inspect`,
   `path.rs` and `vcarve.rs` make toolpaths, `gcode.rs` writes the program, `verify.rs` checks it,
   `preview.rs` draws the picture, `camjob.rs` is the stored job (change it, build it).
-  `wit/plugin.wit` is SolidCraft 0.60.2's interface file (craft:plugin@0.2.0).
+  `wit/plugin.wit` is SolidCraft 0.60.2's interface file (craft:plugin@0.2.0) with `control.usage` from 0.66.0.
 - `router-cam-src/` is the panel's glue only: storage, panel rows, forms, the file write.
   The panel layout lives once, in `router-cam/plugin.json`; the code reads it from there.
 

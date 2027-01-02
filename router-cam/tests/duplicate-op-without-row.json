@@ -1,0 +1,9 @@
+{
+ "entry": "duplicate-op",
+ "params": {},
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "invalid_input",
+  "message": "select an operation"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "entry": "drill",
+ "params": {
+  "panel": "cam",
+  "event": "press",
+  "value": null
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "any",
+  "message": "interactive_required"
+ }
+}

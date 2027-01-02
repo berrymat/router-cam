@@ -1,0 +1,16 @@
+{
+ "entry": "duplicate-op",
+ "params": {
+  "row": "op2"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 5,
+    "did": "pocket copy",
+    "check": "passed"
+   }
+  }
+ }
+}

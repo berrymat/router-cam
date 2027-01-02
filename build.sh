@@ -15,6 +15,8 @@ solidcraft-cli plugin check router-cam
 # under a scratch HOME: a design with no job starts with the user's saved tool library, which
 # command-line runs would otherwise read from (and write to) the real one
 HOME="$(mktemp -d)" ./make-test-design.sh   # the stored-job designs must come from this build
+./test-new-design.sh   # what one design leaves for the next
+./test-stock-body.sh   # the stock shown as a body in the design
 solidcraft-cli plugin test router-cam --require-cases
 
 # The zip for Preferences > Plugins > Install plugin... (the app's dialog is where the folder is approved;

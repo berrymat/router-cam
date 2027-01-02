@@ -35,7 +35,7 @@ and do not endorse it.
 
 ## Install
 
-You need SolidCraft 0.62.0 or newer on the desktop.
+You need SolidCraft 0.66.0 or newer on the desktop.
 
 1. Download `router-cam.zip` from this repository's latest release.
 2. In SolidCraft open **Preferences > Plugins**, choose **Install plugin…** and pick the file.
