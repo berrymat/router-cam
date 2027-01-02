@@ -141,6 +141,32 @@ fn clean(s: &str) -> String {
     s.replace('(', "[").replace(')', "]")
 }
 
+/// The longest comment line, in bytes with its brackets. grblHAL refuses a line of more than 256,
+/// and every line after it.
+const COMMENT_MAX: usize = 120;
+
+/// `text` as comment lines of at most `COMMENT_MAX` bytes, broken at spaces where there are any.
+fn comment_lines(text: &str) -> Vec<String> {
+    let text = clean(text);
+    let max = COMMENT_MAX - 2;
+    let mut out = Vec::new();
+    let mut rest = text.as_str();
+    while rest.len() > max {
+        let mut end = max;
+        while !rest.is_char_boundary(end) {
+            end -= 1;
+        }
+        // a space just after the last byte that fits is a break too
+        let at = if rest[end..].starts_with(' ') { end } else { rest[..end].rfind(' ').filter(|&i| !rest[..i].trim().is_empty()).unwrap_or(end) };
+        out.push(format!("({})", rest[..at].trim_end()));
+        rest = rest[at..].trim_start();
+    }
+    if out.is_empty() || !rest.is_empty() {
+        out.push(format!("({rest})"));
+    }
+    out
+}
+
 /// How far an arc may stray from the straight moves it replaces: at their ends,
 /// and at the middle of each. The paths are flattened to 0.005 mm, so a true
 /// arc passes both; a polygon that only happens to have its corners on a circle
@@ -207,6 +233,12 @@ struct Writer {
 }
 
 impl Writer {
+    fn comment(&mut self, text: &str) {
+        for l in comment_lines(text) {
+            self.line(&l);
+        }
+    }
+
     fn line(&mut self, s: &str) {
         self.lines += 1;
         self.bytes += s.len() + 2;
@@ -465,10 +497,10 @@ pub fn measure(ops: &[Op], s: &Setup) -> Program {
 fn written(ops: &[Op], s: &Setup, keep: bool) -> Program {
     let mut w = Writer { out: String::new(), keep, lines: 0, bytes: 0, offset: s.offset, pos: [None; 3], feed: None, cut_mm: 0.0, rapid_mm: 0.0, minutes: 0.0 };
     w.line("%");
-    w.line(&format!("({})", clean(&s.title)));
-    w.line(&format!("({})", clean(&s.datum)));
+    w.comment(&s.title);
+    w.comment(&s.datum);
     for n in &s.notes {
-        w.line(&format!("({})", clean(n)));
+        w.comment(n);
     }
     w.line("G17 G21 G90");
     w.retract_full();
@@ -485,7 +517,7 @@ fn written(ops: &[Op], s: &Setup, keep: bool) -> Program {
                 w.retract_full();
                 tool_changes += 1;
             }
-            w.line(&format!("(Tool {}: {}, {} mm)", t.number, clean(&t.name), num(t.diameter)));
+            w.comment(&format!("Tool {}: {}, {} mm", t.number, t.name, num(t.diameter)));
             w.line(&format!("T{}", t.number));
             w.line("M6");
             // the machine has been to its tool change place: the way back is written in full
@@ -501,7 +533,7 @@ fn written(ops: &[Op], s: &Setup, keep: bool) -> Program {
             current = Some(t);
             w.feed = None;
         }
-        w.line(&format!("(Operation: {})", clean(&op.name)));
+        w.comment(&format!("Operation: {}", op.name));
         for seg in &op.segments {
             let first = seg.moves[0];
             if !seg.link {
@@ -559,7 +591,26 @@ fn written(ops: &[Op], s: &Setup, keep: bool) -> Program {
 
 #[cfg(test)]
 mod tests {
-    use super::Decimal;
+    use super::{comment_lines, Decimal, COMMENT_MAX};
+
+    #[test]
+    fn long_comments_are_split() {
+        assert_eq!(comment_lines("a (b) c"), ["(a [b] c)"]);
+        assert_eq!(comment_lines("  T1 = 6 mm"), ["(  T1 = 6 mm)"]);
+        assert_eq!(comment_lines(""), ["()"]);
+        let fits = "x".repeat(COMMENT_MAX - 2);
+        assert_eq!(comment_lines(&fits), [format!("({fits})")]);
+        let words = "turn the board over, ".repeat(30).trim().to_string();
+        // no spaces, and characters of more than one byte
+        for text in [words.as_str(), &"y".repeat(1000), &"é½".repeat(300), &format!("  {}", "z".repeat(300))] {
+            let lines = comment_lines(text);
+            assert!(lines.len() > 1);
+            assert!(lines.iter().all(|l| l.len() <= COMMENT_MAX && l.starts_with('(') && l.ends_with(')') && l.len() > 2));
+            let bare = |t: &str| t.split_whitespace().collect::<String>();
+            assert_eq!(bare(&lines.iter().map(|l| &l[1..l.len() - 1]).collect::<Vec<_>>().join(" ")), bare(text));
+        }
+        assert!(comment_lines(&words).iter().all(|l| l[1..l.len() - 1].split(' ').all(|w| ["turn", "the", "board", "over,"].contains(&w))));
+    }
 
     #[test]
     fn numbers_are_written_as_format_writes_them() {
