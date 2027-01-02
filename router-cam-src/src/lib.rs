@@ -47,6 +47,8 @@ const ORIGIN_INK: ([u8; 3], f64) = ([201, 42, 42], 0.5);
 /// The sketches the plugin draws itself: never something to cut.
 const OWN_SKETCHES: [&str; 3] = [TOOLPATH, PREVIEW, camjob::ZERO_MARK];
 /// The bodies it draws itself: neither a part nor a model to carve.
+/// The steps that turn the two bodies into surfaces, which Extrude neither joins nor cuts.
+const SKINS: [(&str, &str); 2] = [(camjob::STOCK_BODY, "CAM stock surface"), (camjob::ZERO_MARK, "CAM zero surface")];
 const OWN_BODIES: [&str; 2] = [camjob::STOCK_BODY, camjob::ZERO_MARK];
 /// How tall the cone at X0 Y0 is, mm, by the board's size: at least and at most.
 const ZERO_TALL: (f64, f64) = (10.0, 60.0);
@@ -64,7 +66,7 @@ const QUICK_PARTS: usize = 60;
 /// The most bytes a sketch's reply may come to by `sketch_bytes`, which guesses high: 1 MiB ends the run.
 const QUICK_BYTES: u64 = 900_000;
 /// The calls to the app to keep for after that check's reading: the stock's body and the panel.
-const CALLS_AFTER: u64 = 20;
+const CALLS_AFTER: u64 = 26;
 /// The cuts the Operations tab has a button for.
 const FORMS: [&str; 4] = ["profile", "pocket", "drill", "vcarve"];
 const MANIFEST: &str = include_str!("../../router-cam/plugin.json");
@@ -326,12 +328,14 @@ fn draw_stock(job: &mut Value, inputs: &Inputs) -> Result<Option<String>, Plugin
         steps().find(|f| f["id"].is_u64() && f["id"] == drawn[name]).or_else(|| steps().find(|f| f["name"] == name))
     };
     let (old, mark, sketched) = (step(camjob::STOCK_BODY, "BoxFeature"), step(camjob::ZERO_MARK, "ConeFeature"), step(camjob::ZERO_MARK, "Sketch"));
-    if old.is_none() && mark.is_none() && sketched.is_none() && board.is_none() {
+    let skins = SKINS.map(|(body, skin)| (body, skin, step(skin, "StitchFeature")));
+    let skinned = || skins.iter().filter_map(|s| s.2);
+    if old.is_none() && mark.is_none() && sketched.is_none() && board.is_none() && skinned().next().is_none() {
         return Ok(None);
     }
     let busy = if !doc["active_sketch"].is_null() {
         Some("a sketch is open")
-    } else if old.into_iter().chain(mark).chain(sketched).any(|f| f["rolled_back"] == true) {
+    } else if old.into_iter().chain(mark).chain(sketched).chain(skinned()).any(|f| f["rolled_back"] == true) {
         Some("the history is rolled back")
     } else {
         None
@@ -339,11 +343,12 @@ fn draw_stock(job: &mut Value, inputs: &Inputs) -> Result<Option<String>, Plugin
     if let Some(why) = busy {
         return Ok(Some(format!("the {} body is not brought up to date while {why}: press Show path afterwards", camjob::STOCK_BODY)));
     }
-    let edit = |command: &str, args: Value| match commands::run(command, &args.to_string()) {
-        Ok(_) => Ok(None::<String>),
-        Err(PluginError::CommandFailed(f)) => Ok(Some(format!("the {} body could not be brought up to date: {}", camjob::STOCK_BODY, f.reason))),
+    let edit_made = |command: &str, args: Value| match commands::run(command, &args.to_string()) {
+        Ok(reply) => Ok(Ok(serde_json::from_str::<Value>(&reply).unwrap_or_default())),
+        Err(PluginError::CommandFailed(f)) => Ok(Err(format!("the {} body could not be brought up to date: {}", camjob::STOCK_BODY, f.reason))),
         Err(e) => Err(e),
     };
+    let edit = |command: &str, args: Value| Ok::<_, PluginError>(edit_made(command, args)?.err());
     // 0.53.1 marked X0 Y0 with a sketch, which a form's live preview does not show
     if let Some(f) = sketched {
         if let Some(note) = edit("timeline.delete", json!({"feature": f["id"]}))? {
@@ -351,8 +356,9 @@ fn draw_stock(job: &mut Value, inputs: &Inputs) -> Result<Option<String>, Plugin
         }
     }
     let Some(board) = board else {
-        for f in old.into_iter().chain(mark) {
-            if let Some(note) = edit("timeline.delete", json!({"feature": f["id"]}))? {
+        let steps: Vec<_> = skinned().chain(old).chain(mark).map(|f| f["id"].clone()).collect();
+        if !steps.is_empty() {
+            if let Some(note) = edit("timeline.delete", json!({"features": steps}))? {
                 return Ok(Some(note));
             }
         }
@@ -364,7 +370,9 @@ fn draw_stock(job: &mut Value, inputs: &Inputs) -> Result<Option<String>, Plugin
     };
     // a body of the plugin's own: made, or changed in place so that it keeps its look and its name and
     // stays hidden when the user hid it, or left alone when nothing about it changes
-    let mut put = |now: Option<&Value>, name: &str, command: &str, mut args: Value, look: Value| -> Result<Option<String>, PluginError> {
+    let mut put = |now: Option<&Value>, name: &str, command: &str, mut args: Value, look: Value, (faces, area): (usize, f64)| -> Result<Option<String>, PluginError> {
+        let Some(&(_, skin, skinned)) = skins.iter().find(|s| s.0 == name) else { return Ok(None) };
+        let sew = |body: &str| edit_made("surface.stitch", json!({"bodies": [body], "stays_surface": true, "name": skin}));
         if let Some(f) = now {
             job["drawn"][name] = f["id"].clone();
             let is = run("timeline.inspect", json!({"feature": f["id"]}))?["definition"].take();
@@ -374,34 +382,76 @@ fn draw_stock(job: &mut Value, inputs: &Inputs) -> Result<Option<String>, Plugin
                 Some(p) => p.iter().enumerate().all(|(i, v)| same(&is[k][i], v)),
                 None => same(&is[k], v),
             }));
-            if unchanged {
+            let body = is["body_names"][0].as_str().unwrap_or(name);
+            if !unchanged {
+                args["body_name"] = json!(body);
+                if let Some(note) = edit("timeline.redefine", json!({"feature": f["id"], "command": command, "params": args}))? {
+                    return Ok(Some(note));
+                }
+            }
+            if let Some(skinned) = skinned {
+                job["drawn"][skin] = skinned["id"].clone();
                 return Ok(None);
             }
-            args["body_name"] = json!(is["body_names"][0].as_str().unwrap_or(name));
-            return edit("timeline.redefine", json!({"feature": f["id"], "command": command, "params": args}));
+            // drawn as a solid, as up to 0.53: never turn a part that was joined to it into a surface
+            let whole = match commands::run("model.faces", &json!({"body": body}).to_string()) {
+                Ok(reply) => {
+                    let found: Value = serde_json::from_str(&reply).unwrap_or_default();
+                    let found: Vec<f64> = found["faces"].as_array().into_iter().flatten().filter_map(|f| f["area"].as_f64()).collect();
+                    found.len() == faces && (found.iter().sum::<f64>() - area).abs() < area * 1e-3
+                }
+                Err(PluginError::CommandFailed(_)) => false,
+                Err(e) => return Err(e),
+            };
+            if !whole {
+                return Ok(Some(format!("the {name} body was joined to a part or cut by a later step, so it is not kept out of Extrude: give that step New Body, or take the board out of its bodies")));
+            }
+            return match sew(body)? {
+                Ok(made) => {
+                    job["drawn"][skin] = made["feature"].clone();
+                    // 0.53 gave its looks to the design's first body instead
+                    let mut look = look;
+                    look["bodies"] = json!([body]);
+                    edit("appearance.assign", look)
+                }
+                Err(note) => Ok(Some(note)),
+            };
+        }
+        // its body was deleted by hand: what is left of it goes first
+        if let Some(skinned) = skinned {
+            if let Some(note) = edit("timeline.delete", json!({"feature": skinned["id"]}))? {
+                return Ok(Some(note));
+            }
         }
         args["name"] = json!(name);
         args["body_name"] = json!(name);
-        let made: Value = match commands::run(command, &args.to_string()) {
-            Ok(reply) => serde_json::from_str(&reply).unwrap_or_default(),
-            Err(PluginError::CommandFailed(f)) => return Ok(Some(format!("the {} body could not be drawn: {}", camjob::STOCK_BODY, f.reason))),
-            Err(e) => return Err(e),
+        let made = match edit_made(command, args)? {
+            Ok(made) => made,
+            Err(note) => return Ok(Some(note)),
         };
         job["drawn"][name] = made["feature"].clone();
         // another body may have the name: the app then gives this one another
+        let body = made["created_bodies"][0].as_str().unwrap_or(name);
+        match sew(body)? {
+            Ok(made) => job["drawn"][skin] = made["feature"].clone(),
+            Err(note) => return Ok(Some(note)),
+        }
         let mut look = look;
-        look["bodies"] = json!([made["bodies"][0].as_str().unwrap_or(name)]);
+        look["bodies"] = json!([body]);
         edit("appearance.assign", look)
     };
     let r = |v: f64| (v * 1000.0).round() / 1000.0;
     let (corner, size, zero) = (board.corner.map(r), board.size.map(r), board.zero.map(r));
     let args = json!({"length": size[0], "width": size[1], "height": size[2], "corner": corner});
-    let mut note = put(old, camjob::STOCK_BODY, "solid.box", args, json!({"color": STOCK_LOOK.0, "opacity": STOCK_LOOK.1}))?;
+    let area = 2.0 * (size[0] * size[1] + size[1] * size[2] + size[2] * size[0]);
+    let mut note = put(old, camjob::STOCK_BODY, "solid.box", args, json!({"color": STOCK_LOOK.0, "opacity": STOCK_LOOK.1}), (6, area))?;
     // a cone standing on its tip, like a bit brought down to X0 Y0
     let tall = r((size[0].min(size[1]) * 0.15).clamp(ZERO_TALL.0, ZERO_TALL.1));
-    let args = json!({"base": [zero[0], zero[1], r(zero[2] + tall)], "radius": r(tall * 0.3), "height": -tall});
+    let radius = r(tall * 0.3);
+    let args = json!({"base": [zero[0], zero[1], r(zero[2] + tall)], "radius": radius, "height": -tall});
+    let area = std::f64::consts::PI * radius * (radius + radius.hypot(tall));
     if note.is_none() {
-        note = put(mark, camjob::ZERO_MARK, "solid.cone", args, json!({"color": ORIGIN_INK.0}))?;
+        note = put(mark, camjob::ZERO_MARK, "solid.cone", args, json!({"color": ORIGIN_INK.0}), (2, area))?;
     }
     if job["drawn"] != drawn {
         save(job)?;
@@ -1278,8 +1328,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     side.push_str(" The bottom's cuts are drawn from the board's bottom face, where they are in the design.");
                 }
                 extra.push(("Shown".into(), format!("sketch {TOOLPATH}: {moves} moves, cuts in orange and rapid moves in blue. Hide or delete it in the Browser.{side}")));
-                extra.extend(stock_note.map(|n| ("Note".to_string(), n)));
                 reply = json!({"sketch": TOOLPATH, "moves": moves, "warnings": all.warnings()});
+                if let Some(n) = stock_note {
+                    reply["stock_note"] = json!(n);
+                    extra.push(("Note".into(), n));
+                }
                 if all.many() {
                     reply["sheets"] = all.sheets_reply();
                 }
@@ -1345,7 +1398,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             _ if changed && !small && camjob::shows_stock(&job) == Some(true) => Some(format!("the {} body is not brought up to date by itself in a job this big: press Show path", camjob::STOCK_BODY)),
             _ => None,
         };
-        extra.extend(note.map(|n| ("Note".to_string(), n)));
+        if let Some(n) = note {
+            reply["stock_note"] = json!(n);
+            extra.push(("Note".into(), n));
+        }
         show(&job, &extra)?;
         reply["ops"] = json!(job["ops"].as_array().map_or(0, Vec::len));
         reply["tools"] = json!(job["tools"].as_array().map_or(0, Vec::len));

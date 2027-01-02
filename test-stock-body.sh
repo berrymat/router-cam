@@ -1,6 +1,6 @@
 #!/bin/sh
 # The stock shown in the design as the body "CAM stock": its size and place, that it follows the
-# job as one step of the history, and that it is never taken for a part or a model to carve.
+# job in place in the history, that Extrude leaves it alone, and that it is never taken for a part or a model to carve.
 # Takes several commands in one design to see, so it is no case of `plugin test`.
 # Uses the built router-cam/, a throwaway plugins folder and a settings folder for each design.
 set -e
@@ -18,6 +18,7 @@ run = lambda entry, /, **params: {"command": "plugin.run", "params": {"path": pa
 cmd = lambda command, /, **params: {"command": command, "params": params}
 LOOK = cmd("document.inspect", measure=True, sketches=False)
 plate = [cmd("sketch.create", plane="XY", name="Plate"), cmd("sketch.rectangle.two_point", p0=[0, 0], p1=[100, 60]), cmd("sketch.finish")]
+DRAWN = [("CAM stock", "BoxFeature"), ("CAM stock surface", "StitchFeature"), ("CAM zero", "ConeFeature"), ("CAM zero surface", "StitchFeature")]
 STEP = cmd("timeline.inspect", feature="CAM stock")
 block = cmd("solid.box", length=80, width=52, height=12, corner=[10, 0, 0], name="Block", body_name="Block")
 ball = run("tool", number=2, kind="ball nose", diameter=6)
@@ -67,12 +68,12 @@ def follows():
     is_("a cut again", stock(docs[7]), [[0, 0, -12], [100, 60, 0]])
     is_("switched off", stock(docs[8]), None)
     is_("stays off", stock(docs[9]), None)
-    is_("steps in the history", [f["name"] for f in docs[2]["timeline"]], ["Plate", "CAM stock", "CAM zero"])
+    is_("steps in the history", [f["name"] for f in docs[2]["timeline"]], ["Plate", "CAM stock", "CAM stock surface", "CAM zero", "CAM zero surface"])
     is_("steps once switched off", [f["name"] for f in docs[8]["timeline"]], ["Plate"])
     # the next design keeps the choice
     r = design("next", plate + [run("profile"), LOOK], settings="follows")
     is_("the next design", stock(r[-1]), None)
-    return "it has the stock's size and place, follows the job as one step, and can be switched off"
+    return "it has the stock's size and place, follows the job in place, and can be switched off"
 
 def uncut():
     # a stock set up before there is a cut, or anything drawn at all
@@ -103,11 +104,11 @@ def marked():
     docs = [d for d in design("marked", steps) if "bodies" in d and "timeline" in d]
     is_("X0 Y0", [zero(d)[0] for d in docs], [[-50, -30, 0], *at.values(), at["centre"], [-50, -30, 0]])
     is_("shown until it is hidden, and then not", [zero(d)[1] for d in docs], [True] * 7 + [False])
-    is_("one mark", [f["name"] for f in docs[-1]["timeline"]], ["Plate", "CAM stock", "CAM zero"])
+    is_("one mark", [f["name"] for f in docs[-1]["timeline"]], ["Plate", "CAM stock", "CAM stock surface", "CAM zero", "CAM zero surface"])
     is_("the board stays", stock(docs[-1]), [[-50, -30, -12], [150, 90, 0]])
     # the sketch 0.53.1 marked it with gives way to the cone
     r = design("old-mark", plate + [cmd("sketch.create3d", name="CAM zero"), cmd("sketch.line3d", points=[[0, 0, 0], [15, 0, 0]]), cmd("sketch.finish"), run("setup"), LOOK])
-    is_("the old mark", [(f["name"], f["type"]) for f in r[-1]["timeline"]], [("Plate", "Sketch"), ("CAM stock", "BoxFeature"), ("CAM zero", "ConeFeature")])
+    is_("the old mark", [(f["name"], f["type"]) for f in r[-1]["timeline"]], [("Plate", "Sketch"), *DRAWN])
     return "a cone stands at X0 Y0 on the board, and moves with it, in a preview too"
 
 def relief():
@@ -163,17 +164,66 @@ def renamed():
     r = design("renamed-step", plate + [run("setup", thickness=12), cmd("timeline.rename", feature="CAM stock", name="Board"), cmd("timeline.rename", feature="CAM zero", name="Tip"), run("setup", thickness=15), LOOK,
                                         run("setup", show_stock=False), LOOK, run("setup", show_stock=True), LOOK])
     docs = [d for d in r if "bodies" in d and "timeline" in d]
-    is_("one step each", look(docs[0]), [("Plate", "Sketch"), ("Board", "BoxFeature"), ("Tip", "ConeFeature")])
+    is_("two steps each", look(docs[0]), [("Plate", "Sketch"), ("Board", "BoxFeature"), ("CAM stock surface", "StitchFeature"), ("Tip", "ConeFeature"), ("CAM zero surface", "StitchFeature")])
     is_("changed in place", stock(docs[0]), [[0, 0, -15], [100, 60, 0]])
     is_("switched off", look(docs[1]), [("Plate", "Sketch")])
-    is_("and on again", look(docs[2]), [("Plate", "Sketch"), ("CAM stock", "BoxFeature"), ("CAM zero", "ConeFeature")])
+    is_("and on again", look(docs[2]), [("Plate", "Sketch"), *DRAWN])
     # another body has the name already: the board gets another, and is still no part
     r = design("name-taken", [cmd("solid.cylinder", radius=5, height=5, base=[500, 0, 0], name="Peg", body_name="CAM stock"), run("setup", **size), side, run("parts"), cmd("storage.get", plugin="router-cam")])
     is_("parts beside a taken name", {o["sketch"].split("/")[0] for o in r[-1]["document"]["ops"]}, {"body:Side"})
     return "renamed, they still are the plugin's own: followed in place, and neither a part nor a model"
 
+def apart():
+    # whatever the design has, Extrude and Hole leave the board and the cone as they are
+    setup, board = run("setup", length=200, width=120, thickness=12), [[-50, -30, -12], [150, 90, 0]]
+    extrude = lambda sketch, **how: cmd("solid.extrude", sketch=sketch, **how)
+    peg = [cmd("sketch.create", plane="XY", name="Peg"), cmd("sketch.circle.center", center=[30, 30], radius=3), cmd("sketch.finish")]
+    through = dict(through_all=True, direction="symmetric", operation="cut")
+    part = lambda x: [cmd("solid.box", length=100, width=60, height=5, corner=[x, 0, 0], name="Part", body_name="Part")]
+    FACES = [cmd("model.faces", body="CAM stock"), cmd("model.faces", body="CAM zero"), LOOK]
+    def whole(what, steps, others):
+        r = design("apart-" + what.replace(" ", "-"), plate + steps + FACES)
+        is_(what, ([len(d["faces"]) for d in r[-3:-1]], stock(r[-1]), zero(r[-1])[0]), ([6, 2], board, [0, 0, 0]))
+        is_(what + ": solids", sorted(b["name"] for b in r[-1]["bodies"] if b["volume_mm3"]), others)
+        return r
+    up, down = dict(distance=10, operation="auto"), dict(distance=-10, operation="auto")
+    auto = [(f"{way} {n}", first + [setup, extrude("Plate", **how)], names) for way, how in (("up", up), ("down", down)) for n, first, names in (("alone", [], ["Body1"]), ("beside a part", part(300), ["Part"]))]
+    cases = auto + [
+        ("joined", part(0) + [setup, extrude("Plate", distance=10, operation="join")], ["Part"]),
+        ("cut through a part", part(0) + [setup, *peg, extrude("Peg", **through)], ["Part"]),
+        ("drilled", part(0) + [setup, cmd("solid.hole", position=[30, 30, 5], diameter=5, through_all=True)], ["Part"]),
+        # a board from before 0.54 was a solid
+        ("an older design", [cmd("solid.box", length=10, width=10, height=10, name="CAM stock", body_name="CAM stock"), cmd("solid.cone", base=[0, 0, 15], radius=4.5, height=-15, name="CAM zero", body_name="CAM zero"), setup, extrude("Plate", **down)], ["Body1"]),
+        ("its step deleted by hand", [setup, cmd("timeline.delete", feature="CAM stock surface"), run("setup", thickness=12), extrude("Plate", **down)], ["Body1"]),
+    ]
+    for c in cases:
+        whole(*c)
+    # the board's own step deleted by hand
+    r = design("apart-off", plate + [setup, cmd("timeline.delete", feature="CAM stock"), run("setup", thickness=12), LOOK, run("setup", show_stock=False), LOOK])
+    docs = [d for d in r if "timeline" in d]
+    is_("drawn again", (sorted(f["name"] for f in docs[0]["timeline"]), stock(docs[0]), [f["error"] for f in docs[0]["timeline"] if f["error"]]), (sorted(["Plate"] + [n for n, _ in DRAWN]), board, []))
+    is_("all gone", [f["name"] for f in docs[1]["timeline"]], ["Plate"])
+    design("apart-cut-alone", plate + [setup, *peg, extrude("Peg", **through)], fails="CAM stock is a surface body")
+    # a part that was joined to a solid board stays a solid, and a note says what to do
+    old = cmd("solid.box", length=200, width=120, height=12, corner=[-50, -30, -12], name="CAM stock", body_name="CAM stock")
+    for what, how in ("joined", dict(distance=10, operation="join")), ("cut", dict(distance=-5, operation="cut")):
+        r = design("apart-was-" + what, plate + [old, extrude("Plate", **how), setup, LOOK])
+        assert "was joined to a part or cut" in r[-2]["result"].get("stock_note", ""), r[-2]
+        assert [b["volume_mm3"] for b in r[-1]["bodies"] if b["name"] == "CAM stock"][0], "the joined body became a surface"
+    return "Extrude, Cut, Join and Hole leave it alone, also in a design drawn by an older version"
+
+def coloured():
+    # the board is see-through and the cone red, and a part that was there first keeps its look
+    looks = [cmd("appearance.list", body=b) for b in ("Side", "CAM stock", "CAM zero")]
+    side = [cmd("solid.box", length=100, width=60, height=12, corner=[300, 0, 0], name="Side", body_name="Side"), cmd("appearance.assign", bodies=["Side"], color="#112233")]
+    for name, steps in ("coloured", [*side, run("setup"), *looks]), ("coloured-older", [*side, *[cmd("solid.box", length=9, width=9, height=9, name="CAM stock", body_name="CAM stock"),
+            cmd("appearance.assign", bodies=["CAM stock"], color="#c92a2a", opacity=1)], run("setup", length=200, width=120), *looks]):
+        said = [d["body"]["appearance"] for d in design(name, plate + steps)[-3:]]
+        is_(name, [(a["color"].lower(), a["opacity"]) for a in said], [("#112233", 1), ("#d9b382", 0.25), ("#c92a2a", 1)])
+    return "the board and the cone have their own colours, and a part keeps its"
+
 with ThreadPoolExecutor(4) as pool:
-    jobs = [pool.submit(f) for f in (follows, uncut, marked, relief, parts, kept, renamed)]
+    jobs = [pool.submit(f) for f in (follows, uncut, marked, relief, parts, kept, renamed, apart, coloured)]
 bad = 0
 for j in jobs:
     if j.exception():
