@@ -142,11 +142,15 @@ one drawn down from it lies in the board.
   corner at the sketch's origin.
 - It follows the job: change the stock or an operation and it is put right. After a change to
   the *drawing*, press **Show path**. A job with a very big sketch also needs **Show path**.
-- They are one step each in the history, and the plugin never cuts them, also if you rename them.
-- Both are real bodies. **When you go on modelling, choose New Body in Extrude, or hide them in the
-  Browser first:** a Join can make your part one body with the board, and a Cut can go into it. Undo
-  takes that back.
-- Hide them too before you export or print the design. They stay hidden.
+- They are two steps each in the history, and the plugin never cuts them, also if you rename them.
+- Both are closed surfaces, not solids, so **Extrude, Cut, Join and Hole leave them alone**: a part
+  you model on or in the board becomes a body of its own. Combine and the Surface tools still
+  change the board if you pick it there.
+- In a design from before 0.54 the board was a solid. The next change to the job, or **Show path**,
+  turns it into a surface; if a part was already joined to it or cut into it, a note says so.
+- Extrude **Cut** with nothing but the board in the design answers that CAM stock is a surface body:
+  there is no part to cut yet.
+- Hide them before you export or print the design. They stay hidden.
 - A job that needs several sheets shows the first one.
 - To be rid of it, switch off **Show the stock in the model** in the Stock form. If you only
   delete it, the next change draws it again.

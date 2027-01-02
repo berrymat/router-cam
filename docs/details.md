@@ -14,9 +14,9 @@ that dialog is where its G-code folder is chosen and approved.
 
 From 0.26.1 the ribbon's **CAM** button is a drop-down again: Show the CAM panel,
 Check the job, Show the toolpath, Write G-code. On SolidCraft 0.62.0 or newer each
-runs at once. The plugin needs SolidCraft 0.66.0 or newer (`min_host_version`): the
-quick check after a change asks what the run has used so far (`control.usage`), which older
-versions do not answer.
+runs at once. The plugin needs SolidCraft 0.73.0 or newer (`min_host_version`): only
+from there on can Stitch leave a closed surface, which keeps the board out of Extrude. (The quick
+check after a change needs 0.66.0, for `control.usage`.)
 
 ## From sccam CAM to Router CAM
 
@@ -107,7 +107,7 @@ so it is undoable and travels with the `.sc` file.
   calls the run has left.
   Check, Show path and Write G-code always run to the end.
 - **The stock as a body** (`draw_stock`): the box `CAM stock`, made with `solid.box` and changed in place
-  with `timeline.redefine`, so it stays one step of the history and keeps its look. Its place comes from
+  with `timeline.redefine`, so it stays in its place in the history and keeps its look. Its place comes from
   `camjob::board`, which shares `lay` and `datum` with the build. It is drawn after every change once the
   stock has `show_stock` (set by the first `setup`; a job from before 0.53 has none until then), and by
   Show path; Check and Write G-code leave the design as it is. A job the plugin cannot safely read after a
@@ -118,8 +118,12 @@ so it is undoable and travels with the `.sc` file.
   `sketch_names` leaves out the sketches the plugin draws, so a first cut never takes one of them.
   `body_names` leaves the body out, so it is neither a part nor a model. Both bodies are known by the
   step that made them (`drawn` in the job holds its id), so renaming a body or a step changes nothing.
-  They are ordinary bodies, though: a Join or a Cut that names no bodies takes the board too, and the
-  app has no way to keep a body out of that short of a component of its own. `test-stock-body.sh` tests all this.
+  A second step each, `surface.stitch` with `stays_surface` (`SKINS`), makes them closed surfaces: Extrude,
+  Hole and the rest join and cut solids only, whichever bodies the design has. (A component of its own is
+  not enough: in a design with no other body a cut takes every body.) A solid board from before 0.54 gets
+  the step at the next change, but only while `model.faces` still shows it whole: a part that was joined to
+  it must not become a surface. SolidCraft before 0.73 ignores `stays_surface`, hence `min_host_version`.
+  `test-stock-body.sh` tests all this.
 - **Duplicate** (`duplicate-op`) copies an operation in after itself; from the panel its form opens too.
 - **Write G-code** also writes a drawing of the job (`<name>.svg`, opens in a browser or
   Preview): the sketch, what each operation cuts at the tool's width (darker is

@@ -1,8 +1,8 @@
 {
  "id": "router-cam",
  "name": "Router CAM",
- "version": "0.53.3",
- "min_host_version": "0.66.0",
+ "version": "0.54.0",
+ "min_host_version": "0.73.0",
  "updates": {
   "github": "berrymat/router-cam"
  },
@@ -37,7 +37,8 @@
    "solid.box",
    "timeline.inspect",
    "timeline.redefine",
-   "solid.cone"
+   "solid.cone",
+   "surface.stitch"
   ],
   "permissions": {
    "files": [
@@ -94,7 +95,7 @@
        "type": "boolean",
        "title": "Show the stock in the model",
        "default": true,
-       "description": "Draws the board as a see-through body named CAM stock, where the job cuts it: its top is the face the cuts start from. A red cone, CAM zero, stands on it with its tip at X0 Y0. It follows the job; a job that needs several sheets shows the first. It is never cut as a part. They are real bodies: in Extrude choose New Body, or hide them, or a part may be joined to the board or cut into it. Hide both before you export or print the design. Off takes them out of the design."
+       "description": "Draws the board as a see-through body named CAM stock, where the job cuts it: its top is the face the cuts start from. A red cone, CAM zero, stands on it with its tip at X0 Y0. It follows the job; a job that needs several sheets shows the first. It is never cut as a part. Both are surfaces, so Extrude, Cut and Hole leave them alone. Hide both before you export or print the design. Off takes them out of the design."
       },
       "origin": {
        "type": "string",
