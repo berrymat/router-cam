@@ -1,0 +1,15 @@
+{
+ "entry": "setup",
+ "params": {
+  "length": 150,
+  "width": 100
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "check": "not passed"
+   }
+  }
+ }
+}

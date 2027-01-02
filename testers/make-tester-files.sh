@@ -41,7 +41,8 @@ for name, steps in jobs.items():
 PY
 for n in test-1-square test-2-circle test-3-change; do
   rm -f "$n.sc"
-  $C run "$T/$n.json" --save "$n.sc" > "$T/log" 2>&1 || { tail -c 1200 "$T/log"; exit 1; }
+  # settings of its own: the machine last set is kept for the next new design
+  SOLIDCRAFT_SETTINGS_DIR="$T/settings-$n" $C run "$T/$n.json" --save "$n.sc" > "$T/log" 2>&1 || { tail -c 1200 "$T/log"; exit 1; }
   ../write-design.sh "$T/out/$n" "$n.sc" > "$T/log" 2>&1 || { tail -c 1200 "$T/log"; exit 1; }
   cp "$T/out/$n/"*.nc .
 done

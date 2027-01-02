@@ -92,6 +92,29 @@ so it is undoable and travels with the `.sc` file.
 - **Save tools**, **From library** and **Forget tool** keep a set of tools in the user's own
   settings (`user-storage`), shared between designs; a design with no job starts
   with them.
+- **The machine** is kept there too: every Stock form applied stores its machine settings
+  (`camjob::MACHINE_KEYS`), and a design with no job starts with them. Kept settings this version
+  refuses are ignored. Scripts that run `setup` store them as well: give a script that must not
+  touch the user's a `SOLIDCRAFT_SETTINGS_DIR` of its own, as `make-test-design.sh` does.
+- **A change is checked at once** (`quick_build`): every entry that changes the job answers with
+  `check`: `passed`, `not passed` or `not checked`. The check must never cost the change itself, so
+  it gives up after 3 s or a quarter of the run's fuel (`control.usage`, read between shapes,
+  operations and lines of G-code through `camjob::stop_when`), and a job with a relief is left out.
+  So is one whose sketch has more than 700 curves: a reply over 1 MiB ends the run, and the change
+  with it (`readable`).
+  Check, Show path and Write G-code always run to the end.
+- **The stock as a body** (`draw_stock`): the box `CAM stock`, made with `solid.box` and changed in place
+  with `timeline.redefine`, so it stays one step of the history and keeps its look. Its place comes from
+  `camjob::board`, which shares `lay` and `datum` with the build. It is drawn after every change once the
+  stock has `show_stock` (set by the first `setup`; a job from before 0.53 has none until then), and by
+  Show path; Check and Write G-code leave the design as it is. A job the plugin cannot safely read after a
+  change (`readable`), an open sketch or a rolled back history leaves it as it was, with a note.
+  X0 Y0 is marked on it by the cone `CAM zero` (a body: a live preview shows no sketches, and lines at the
+  sketch's origin would lie along the app's axes). With no operation
+  yet, the first sketch stands for the drawing (`first_sketch_extents`); the build itself never does that.
+  `sketch_names` leaves out the sketches the plugin draws, so a first cut never takes one of them.
+  `body_names` leaves the body out, so it is neither a part nor a model. `test-stock-body.sh` tests all this.
+- **Duplicate** (`duplicate-op`) copies an operation in after itself; from the panel its form opens too.
 - **Write G-code** also writes a drawing of the job (`<name>.svg`, opens in a browser or
   Preview): the sketch, what each operation cuts at the tool's width (darker is
   deeper, tabs show as lighter gaps), rapid moves, where X0 Y0 is, and the list
@@ -420,7 +443,7 @@ straight down can reach. It needs no sketch.
   the sketch, "model +T1" when a roughing tool is named ("in Edge +T1" with a boundary
   sketch Edge), and "full" or the deepest cut.
   Every operation's button runs the operation's own entry (a click opens the form); there
-  are no `add-*` entries any more, so 25 of the 32 a plugin may have are used.
+  are no `add-*` entries any more, so 27 of the 32 a plugin may have are used.
 - **Boundary sketch.** Name a sketch in the form and the carving keeps to its closed
   shapes; the rest of the model is left uncut. A shape drawn inside a shape is a hole in
   it and is left standing (shapes are counted from the outside in: carved, left, carved).

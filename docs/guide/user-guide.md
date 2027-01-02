@@ -9,7 +9,9 @@ and panel, check it, and write the G-code files.
 
 The finished example is [workshop-sign.sc](workshop-sign.sc). The steps and the
 screenshots are from SolidCraft 0.63 with version 0.37.3 of the plugin, when it was
-still called sccam CAM: the panel's heading now reads Router CAM.
+still called sccam CAM: the panel's heading now reads Router CAM. Since 0.52 the Stock
+form folds its less used fields away and the **Operations** tab has more buttons than
+the pictures show.
 [steps/](steps/) holds the example part-way through: drawn only, and with its
 stock and tools set.
 
@@ -82,7 +84,8 @@ something: the stock, a new tool, a new operation, the check and the G-code.
 Choose **Show the CAM panel**. The panel opens at the side, and comes back this
 way if you close it. **Do this, or press Refresh in the panel, whenever you open
 a design**: the panel is empty until you do. A design with no job yet gets a
-starting one: an 18 mm board and one 6 mm end mill.
+starting one: an 18 mm board and one 6 mm end mill, or the tools in your library, with
+[your machine](#your-machine-in-the-next-design) as you last set it.
 
 ![The panel after Refresh on a new design](img/03-panel-new.jpg)
 
@@ -100,26 +103,60 @@ Press **Stock** in the panel, or choose **CAM › Stock and machine**.
 
 ![The Stock setup form](img/04-stock-form.jpg)
 
-For this sign, set the **G-code file name** and leave the rest as it is.
+For this sign, set the **G-code file name** and leave the rest as it is. The fields most
+jobs need are at the top; click **Heights and G-code**, **Cutting both sides** or **Parts
+from bodies** to unfold the others.
 
 | Field | What to enter |
 |---|---|
 | Stock thickness | Measure the board; do not trust the label. A cut through goes this deep, and in [parts made from bodies](#parts-from-bodies) a slot that takes a panel's edge is cut this wide. |
 | Fit clearance | Only for parts made from bodies: the gap left on each side of a panel in a slot, a recess or a notch in an edge. 0.1 mm is the default; sketches you draw are always cut as drawn. |
 | Stock length (X), Stock width (Y) | Leave both at 0: the stock is taken to be as big as the drawing. With a size, a cut that leaves the stock is refused. |
-| Stock position | Where a stock of a given size lies in the sketch: `centred on the drawing`, or `corner at the sketch origin`. |
+| Stock position | Where a stock of a given size lies in the sketch: `centred on the drawing`, or `corner at the sketch origin`. The drawing is what the job cuts; until it has a cut, the design's first sketch. It makes no difference with length and width 0. |
 | X0 Y0 is at | Where you zero X and Y on the machine. `sketch origin` is the default; the others are a corner or the centre of the stock. |
 | Z0 is at | Where you zero Z: `top of the stock` (the default) or `machine bed`. With the bed, a cut through ends at the bed whatever the stock's real thickness. |
 | Turn over, Alignment pins tool, Pin holes into the spoilboard | Only for a job that cuts both sides of the board; see [Cutting both sides of a board](#cutting-both-sides-of-a-board). |
 | Cut into spoilboard | How far a cut-through goes past the bottom, so the part comes free. 0.3 mm is the default. |
 | Safe height | How high the tool travels between cuts. It must clear your clamps. |
-| Machine | `none` checks nothing. Choose your Onefinity model, or `custom` with its travel, and a program that moves further than the machine can is refused. |
+| Machine | Choose your Gen 2 Elite: `Woodworker` (838 x 838 mm), `Journeyman` (1244 x 838 mm) or `Foreman` (1244 x 1247 mm), all with 160 mm of Z; or `Custom size` with your machine's travel. A program that moves further than the machine can is then refused. `None` checks nothing. |
 | G-code file name | The base name for the files, here `workshop.nc`. |
 | One G-code file per tool | On: each tool gets its own file, to run after fitting that tool and zeroing Z. Off: one file with the tool changes in it. |
 | Automatic tool changer (ATC) | Leave off for a machine where you change bits by hand. See below. |
 | Write arcs (G2/G3) | Leave on. Curves are written as arcs, which makes shorter files. |
 
 Press **Apply**.
+
+### The stock in the model
+
+Press **Apply** in the Stock form and the board appears in the model as a see-through body
+named **CAM stock**, so that you can see whether it is big enough and how your part sits on
+it. It has the size and position the form gives; with length and width 0 it is as big as the
+drawing. Its top is the face the cuts start from: the sketch's level, or for a relief the
+model's highest point. A part drawn *up* from its sketch therefore stands on the board, and
+one drawn down from it lies in the board.
+
+- A small red cone, the body **CAM zero**, stands on the board with its tip at **X0 Y0**, like
+  a bit brought down to it. Changing where X0 Y0 is moves the cone, not the board.
+- With **Preview** on in the Stock form, the board and the cone move as you change the form.
+- A job that only faces the board has no drawing to be centred on: the board then lies with its
+  corner at the sketch's origin.
+- It follows the job: change the stock or an operation and it is put right. After a change to
+  the *drawing*, press **Show path**. A job with a very big sketch also needs **Show path**.
+- They are one step each in the history, and the plugin never cuts them.
+- Both are real bodies, so hide them in the Browser before you export or print the design.
+  They stay hidden.
+- A job that needs several sheets shows the first one.
+- To be rid of it, switch off **Show the stock in the model** in the Stock form. If you only
+  delete it, the next change draws it again.
+
+### Your machine in the next design
+
+What you **Apply** about the machine is kept for your next new design: **Machine** and its
+travel, **X0 Y0 is at**, **Z0 is at**, **Safe height**, **Cut into spoilboard**, **One
+G-code file per tool**, **Automatic tool changer**, **Write arcs** and **Show the stock in the model**. The last design you
+set is the one that counts, and a design that already has a job keeps its own. The board
+itself, its fit clearance and the file name always start afresh, so check the thickness
+each time, above all with Z0 on the machine bed.
 
 ### With an automatic tool changer
 
@@ -317,8 +354,14 @@ tab.
 
 ![Both operations listed on the Operations tab](img/08b-operations.jpg)
 
-To change an operation, double-click its row. **Up** and **Down** reorder the
-selected one, and **Remove** deletes it.
+To change an operation, double-click its row, or click it and press **Edit**. **Up** and
+**Down** reorder the selected one, and **Remove** deletes it. **Duplicate** puts a copy
+right after it and opens the copy's form, for the same cut with another depth or tool;
+until you change it, the copy cuts the same thing again.
+
+**Profile**, **Pocket**, **Drill**, **V-carve** and **From bodies** at the top of the tab open
+the same forms as the CAM menu, which has the other cuts too. A form opened there starts
+with **Preview** off: tick it to see the path.
 
 The other kinds of operation are added from the CAM menu in the same way: **Add
 pocket** clears an inner shape to a flat floor, and **Add drilling** drills
@@ -350,6 +393,13 @@ job, such as a shape too wide for the V-bit, or a tool that is fitted twice
 because of the order of the operations.
 
 Nothing has been written to disk yet.
+
+**After a change.** When you change the stock, a tool or an operation, the job is checked
+again by itself and the **Job** tab shows the new result. A job with a relief, with a
+sketch of more than 700 curves, or that takes more than a few seconds, is not: the tab then says "not checked as it is now: press
+Check". It says so too when you have just opened a design. The plugin is not told when
+you change the *drawing* or a body, so press **Check** after that. **Write G-code** always
+checks the job as it is before it writes anything.
 
 ## 8. Look at the toolpath
 
@@ -923,6 +973,7 @@ insert commands, and cut the same way. Two things to know:
 |---|---|
 | The panel's tables are empty | Press **Refresh**. |
 | The CAM panel has gone | Choose **CAM › Show the CAM panel** on the Model tab. |
+| "not checked as it is now: press Check" | Not a fault: the job changed and takes too long to check by itself, or the design was just opened. Press **Check**. |
 | "This design has no V-bit yet" | Add a tool of type `v-bit`, then add the V-carve. |
 | "picked shapes can no longer be found" | The sketch changed too much to tell which shapes you picked. Double-click the operation and pick them again. |
 | "the shape is not closed at curve …" | Two shapes in the sketch touch or cross, or an outline has a gap. Lettering must sit wholly inside the outline. |

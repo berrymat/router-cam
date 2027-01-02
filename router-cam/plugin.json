@@ -1,7 +1,7 @@
 {
  "id": "router-cam",
  "name": "Router CAM",
- "version": "0.51.0",
+ "version": "0.53.2",
  "min_host_version": "0.62.0",
  "updates": {
   "github": "berrymat/router-cam"
@@ -33,7 +33,11 @@
    "model.edges",
    "plugin.preview",
    "surface.loft",
-   "appearance.assign"
+   "appearance.assign",
+   "solid.box",
+   "timeline.inspect",
+   "timeline.redefine",
+   "solid.cone"
   ],
   "permissions": {
    "files": [
@@ -61,15 +65,6 @@
        "minimum": 0.1,
        "description": "The sheet as you measure it, not its nominal size: a cut through goes this deep, and a slot that takes a panel's edge is cut this wide."
       },
-      "fit_clearance": {
-       "type": "number",
-       "title": "Fit clearance",
-       "default": 0.1,
-       "unit": "mm",
-       "minimum": 0,
-       "maximum": 2,
-       "description": "For parts made from bodies: the gap left on each side of a panel in a slot, a recess or a notch in an edge. 0 cuts them as modelled. Sketches you draw are always cut as drawn."
-      },
       "length": {
        "type": "number",
        "title": "Stock length (X)",
@@ -93,7 +88,13 @@
         "corner at the sketch origin"
        ],
        "default": "centred on the drawing",
-       "description": "Where a stock of a given size lies in the sketch: round the middle of the drawing, or with its lower left corner on the sketch's origin."
+       "description": "Where a stock of a given size lies in the sketch: round the middle of the drawing, or with its lower left corner on the sketch's origin. The drawing is what the job cuts; until it has a cut, the design's first sketch."
+      },
+      "show_stock": {
+       "type": "boolean",
+       "title": "Show the stock in the model",
+       "default": true,
+       "description": "Draws the board as a see-through body named CAM stock, where the job cuts it: its top is the face the cuts start from. A red cone, CAM zero, stands on it with its tip at X0 Y0. It follows the job; a job that needs several sheets shows the first. It is never cut as a part. Hide both before you export or print the design. Off takes them out of the design."
       },
       "origin": {
        "type": "string",
@@ -119,67 +120,33 @@
        "default": "top of the stock",
        "description": "Where you zero Z: on top of the stock, or on the bed (spoilboard) the stock lies on. With the bed, a cut through ends at the bed whatever the stock's real thickness."
       },
-      "flip": {
-       "type": "string",
-       "title": "Turn over",
-       "enum": [
-        "left to right",
-        "front to back"
-       ],
-       "default": "left to right",
-       "description": "For a job with operations cut from the bottom: how the board is turned over between its sides. left to right: its left edge goes to the right, about a line along Y through the stock's middle. front to back: its front edge goes to the back. Give the stock's length and width: its edges or alignment pins line the two sides up."
-      },
-      "pin_tool": {
-       "type": "integer",
-       "title": "Alignment pins tool (0 = none)",
-       "default": 0,
-       "minimum": 0,
-       "maximum": 99,
-       "description": "For a job cut from both sides: an end mill as wide as your dowels. Before the top's other cuts it drills two holes on the line the board turns over about, one each side of the drawing, through the board and into the spoilboard. Fit dowels in them and turn the board over onto them: X0 Y0 then stays put. 0: zero X and Y again on the stock's corner or centre instead."
-      },
-      "pin_depth": {
-       "type": "number",
-       "title": "Pin holes into the spoilboard",
-       "default": 10,
-       "unit": "mm",
-       "minimum": 1,
-       "maximum": 50,
-       "description": "How far the alignment holes go below the board, into the spoilboard.",
-       "x-solidcraft-visible-when": {
-        "not": {
-         "field": "pin_tool",
-         "eq": 0
-        }
-       }
-      },
-      "overcut": {
-       "type": "number",
-       "title": "Cut into spoilboard",
-       "default": 0.3,
-       "unit": "mm",
-       "minimum": 0,
-       "maximum": 1
-      },
-      "safe_z": {
-       "type": "number",
-       "title": "Safe height",
-       "default": 10,
-       "unit": "mm",
-       "minimum": 1,
-       "maximum": 200
-      },
       "machine": {
        "type": "string",
        "title": "Machine",
-       "enum": [
-        "none",
-        "Onefinity Woodworker",
-        "Onefinity Journeyman",
-        "Onefinity Foreman",
-        "custom"
+       "oneOf": [
+        {
+         "const": "none",
+         "title": "None (not checked)"
+        },
+        {
+         "const": "Onefinity Woodworker",
+         "title": "Gen 2 Elite Woodworker"
+        },
+        {
+         "const": "Onefinity Journeyman",
+         "title": "Gen 2 Elite Journeyman"
+        },
+        {
+         "const": "Onefinity Foreman",
+         "title": "Gen 2 Elite Foreman"
+        },
+        {
+         "const": "custom",
+         "title": "Custom size"
+        }
        ],
        "default": "none",
-       "description": "A program that moves further than the machine's travel is refused. Gen 2 Elite, X x Y x Z: Woodworker 838 x 838 x 160 mm, Journeyman 1244 x 838 x 160, Foreman 1244 x 1247 x 160. none: not checked."
+       "description": "Your Onefinity Gen 2 Elite, or a machine with its own travel. A program that moves further than the machine can is refused. X x Y x Z: Woodworker 838 x 838 x 160 mm (33 x 33 in), Journeyman 1244 x 838 x 160 mm (49 x 33 in), Foreman 1244 x 1247 x 160 mm (49 x 49 in)."
       },
       "travel_x": {
        "type": "number",
@@ -220,6 +187,24 @@
        "default": "part.nc",
        "description": "A plain name ending in .nc or .ngc."
       },
+      "safe_z": {
+       "type": "number",
+       "title": "Safe height",
+       "default": 10,
+       "unit": "mm",
+       "minimum": 1,
+       "maximum": 200,
+       "x-solidcraft-section": "Heights and G-code",
+       "x-solidcraft-section-open": false
+      },
+      "overcut": {
+       "type": "number",
+       "title": "Cut into spoilboard",
+       "default": 0.3,
+       "unit": "mm",
+       "minimum": 0,
+       "maximum": 1
+      },
       "split_tools": {
        "type": "boolean",
        "title": "One G-code file per tool",
@@ -237,9 +222,56 @@
        "title": "Write arcs (G2/G3)",
        "default": true,
        "description": "On: round parts of a path are written as arcs, for a shorter file and smoother motion. Off: everything is short straight moves."
+      },
+      "flip": {
+       "type": "string",
+       "title": "Turn over",
+       "enum": [
+        "left to right",
+        "front to back"
+       ],
+       "default": "left to right",
+       "description": "For a job with operations cut from the bottom: how the board is turned over between its sides. left to right: its left edge goes to the right, about a line along Y through the stock's middle. front to back: its front edge goes to the back. Give the stock's length and width: its edges or alignment pins line the two sides up.",
+       "x-solidcraft-section": "Cutting both sides",
+       "x-solidcraft-section-open": false
+      },
+      "pin_tool": {
+       "type": "integer",
+       "title": "Alignment pins tool (0 = none)",
+       "default": 0,
+       "minimum": 0,
+       "maximum": 99,
+       "description": "For a job cut from both sides: an end mill as wide as your dowels. Before the top's other cuts it drills two holes on the line the board turns over about, one each side of the drawing, through the board and into the spoilboard. Fit dowels in them and turn the board over onto them: X0 Y0 then stays put. 0: zero X and Y again on the stock's corner or centre instead."
+      },
+      "pin_depth": {
+       "type": "number",
+       "title": "Pin holes into the spoilboard",
+       "default": 10,
+       "unit": "mm",
+       "minimum": 1,
+       "maximum": 50,
+       "description": "How far the alignment holes go below the board, into the spoilboard.",
+       "x-solidcraft-visible-when": {
+        "not": {
+         "field": "pin_tool",
+         "eq": 0
+        }
+       }
+      },
+      "fit_clearance": {
+       "type": "number",
+       "title": "Fit clearance",
+       "default": 0.1,
+       "unit": "mm",
+       "minimum": 0,
+       "maximum": 2,
+       "description": "For parts made from bodies: the gap left on each side of a panel in a slot, a recess or a notch in an edge. 0 cuts them as modelled. Sketches you draw are always cut as drawn.",
+       "x-solidcraft-section": "Parts from bodies",
+       "x-solidcraft-section-open": false
       }
      },
-     "x-solidcraft-icon": "icons/stock.svg"
+     "x-solidcraft-icon": "icons/stock.svg",
+     "x-solidcraft-sections": "collapsible"
     },
     "model_group": false
    },
@@ -1799,6 +1831,14 @@
     }
    },
    {
+    "name": "duplicate-op",
+    "effect": "edit",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
     "name": "move-up",
     "effect": "edit",
     "input_schema": {
@@ -1839,7 +1879,9 @@
        "description": "Replace the job of a design that already has operations."
       }
      },
-     "required": ["job"]
+     "required": [
+      "job"
+     ]
     }
    },
    {
@@ -2004,6 +2046,7 @@
         "widget": {
          "group": [
           8,
+          14,
           9,
           10
          ]
@@ -2061,12 +2104,22 @@
        },
        {
         "widget": {
-         "text": "Add cuts from CAM in the ribbon; From bodies makes them for panels. Double-click one to change it."
+         "text": "Add a cut here; the CAM menu has the rest. Double-click one, or press Edit, to change it."
         }
        },
        {
         "widget": {
          "toolbar": [
+          {
+           "label": "Edit",
+           "icon": null,
+           "entry": "edit-row"
+          },
+          {
+           "label": "Duplicate",
+           "icon": null,
+           "entry": "duplicate-op"
+          },
           {
            "label": "Up",
            "icon": "icons/up.svg",
@@ -2081,11 +2134,6 @@
            "label": "Remove",
            "icon": "delete",
            "entry": "remove-op"
-          },
-          {
-           "label": "From bodies",
-           "icon": null,
-           "entry": "parts"
           }
          ]
         }
@@ -2190,6 +2238,37 @@
           "on_select": null,
           "on_edit": "edit-row"
          }
+        }
+       },
+       {
+        "widget": {
+         "toolbar": [
+          {
+           "label": "Profile",
+           "icon": "icons/profile.svg",
+           "entry": "profile"
+          },
+          {
+           "label": "Pocket",
+           "icon": "icons/pocket.svg",
+           "entry": "pocket"
+          },
+          {
+           "label": "Drill",
+           "icon": "icons/drill.svg",
+           "entry": "drill"
+          },
+          {
+           "label": "V-carve",
+           "icon": "icons/vcarve.svg",
+           "entry": "vcarve"
+          },
+          {
+           "label": "From bodies",
+           "icon": "icons/parts.svg",
+           "entry": "parts"
+          }
+         ]
         }
        }
       ]

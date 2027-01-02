@@ -1,0 +1,14 @@
+{
+ "entry": "setup",
+ "params": {
+  "safe_z": 12
+ },
+ "design": "relief-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "check": "not checked"
+   }
+  }
+ }
+}

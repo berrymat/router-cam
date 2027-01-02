@@ -1,0 +1,13 @@
+{
+ "entry": "refresh",
+ "params": {},
+ "design": "plate-job.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "ops": 4,
+    "check": "not checked"
+   }
+  }
+ }
+}

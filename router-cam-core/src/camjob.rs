@@ -526,9 +526,28 @@ pub fn add_from_library(job: &mut Value, library: &Value) -> usize {
     added
 }
 
-/// A new job that starts with the library's tools, or the usual one when there are none.
-pub fn new_job(library: &Value) -> Value {
+/// What the Stock form says about the machine and how it is used, not about the piece of wood:
+/// a new design starts with these as they were last applied.
+pub const MACHINE_KEYS: [&str; 12] = ["machine", "travel_x", "travel_y", "travel_z", "origin", "z_zero", "safe_z", "overcut", "split_tools", "atc", "arcs", "show_stock"];
+
+/// The machine's settings out of a job, to keep for the next design.
+pub fn machine_of(job: &Value) -> Value {
+    Value::Object(MACHINE_KEYS.iter().map(|k| (k.to_string(), job["stock"][*k].clone())).collect())
+}
+
+/// A new job that starts with the library's tools, or the usual one when there are none, and
+/// the machine's settings as last kept. Kept settings that are no longer valid are left out.
+pub fn new_job(library: &Value, machine: &Value) -> Value {
     let mut job = default_job();
+    let kept: Map<String, Value> = MACHINE_KEYS.iter().filter(|k| !machine[**k].is_null()).map(|k| (k.to_string(), machine[*k].clone())).collect();
+    let mut with = job.clone();
+    if apply(&mut with, "setup", &Value::Object(kept), None).is_ok() {
+        job = with;
+        // the design shows its stock once a Stock form, here or in the last design, has said so
+        if machine["show_stock"].is_null() {
+            job["stock"].as_object_mut().map(|s| s.remove("show_stock"));
+        }
+    }
     let usual = job["tools"].take();
     job["tools"] = json!([]);
     if add_from_library(&mut job, library) == 0 {
@@ -1519,6 +1538,8 @@ pub fn apply(job: &mut Value, entry: &str, params: &Value, first_sketch: Option<
                 "overcut": num(params, "overcut", cur("overcut", 0.3), 0.0, 1.0)?,
                 "safe_z": num(params, "safe_z", cur("safe_z", 10.0), 1.0, 200.0)?,
                 "file": file,
+                // the stock as a see-through body in the design
+                "show_stock": params.get("show_stock").and_then(Value::as_bool).unwrap_or_else(|| st["show_stock"].as_bool().unwrap_or(true)),
                 // one G-code file per tool: nothing depends on the controller stopping at M6
                 "arcs": params.get("arcs").and_then(Value::as_bool).unwrap_or_else(|| st["arcs"].as_bool().unwrap_or(true)),
                 "split_tools": params.get("split_tools").and_then(Value::as_bool).unwrap_or_else(|| st["split_tools"].as_bool().unwrap_or(true)),
@@ -1640,6 +1661,31 @@ pub fn apply(job: &mut Value, entry: &str, params: &Value, first_sketch: Option<
             job["ops"] = Value::Array(ops);
             Ok(said)
         }
+        // a copy of an operation right after it, under a name and an id of its own
+        "duplicate_op" => {
+            let id = row(params, "op", "an operation")?;
+            let mut ops = job["ops"].as_array().cloned().unwrap_or_default();
+            let i = position(&ops, id).ok_or_else(|| format!("no operation `{id}`"))?;
+            let mut copy = ops[i].clone();
+            let name = copy["name"].as_str().unwrap_or(id);
+            // "slot", "slot copy", "slot copy 2": never a copy of a copy of a copy
+            let base = match name.rsplit_once(" copy") {
+                Some((b, n)) if n.trim().is_empty() || n.trim().parse::<u32>().is_ok() => b,
+                _ => name,
+            };
+            let taken = |n: &str| ops.iter().any(|o| o["name"].as_str() == Some(n));
+            let mut name = format!("{base} copy");
+            let mut n = 2;
+            while taken(&name) {
+                name = format!("{base} copy {n}");
+                n += 1;
+            }
+            copy["name"] = json!(name);
+            copy["id"] = json!(next_id(job, &ops, "op"));
+            ops.insert(i + 1, copy);
+            job["ops"] = Value::Array(ops);
+            Ok(name)
+        }
         "remove_op" | "move_up" | "move_down" => {
             let id = row(params, "op", "an operation")?;
             let ops = job["ops"].as_array_mut().ok_or("no operations")?;
@@ -1662,6 +1708,33 @@ pub fn apply(job: &mut Value, entry: &str, params: &Value, first_sketch: Option<
         }
         _ => Err(format!("no entry `{entry}`")),
     }
+}
+
+/// Whether the job is worked out fast enough to check after every change: a relief is not.
+pub fn quick(job: &Value) -> bool {
+    job["ops"].as_array().is_some_and(|ops| !ops.is_empty() && ops.iter().all(|o| o["type"] != "relief"))
+}
+
+/// What a build that was told to stop ends with; see `stop_when`.
+pub const STOPPED: &str = "stopped: the job takes long to work out";
+
+thread_local! {
+    static STOP: std::cell::Cell<Option<fn() -> bool>> = const { std::cell::Cell::new(None) };
+}
+
+/// Builds from now on ask `stop` between shapes and operations whether to give up with `STOPPED`;
+/// None lets them run to the end, as they do at first.
+pub fn stop_when(stop: Option<fn() -> bool>) {
+    STOP.set(stop);
+}
+
+/// Is the build to give up?
+pub(crate) fn stopping() -> bool {
+    STOP.get().is_some_and(|stop| stop())
+}
+
+fn go_on() -> Result<(), String> {
+    if stopping() { Err(STOPPED.into()) } else { Ok(()) }
 }
 
 /// The sketches a job's operations cut, each once, in order of first use.
@@ -1855,6 +1928,7 @@ fn in_files(ops: &[Op], setup: &Setup, name: &str, ending: &str, limits: &Limits
         n += 1;
     }
     for text in &texts {
+        go_on()?;
         let problems = verify_spanning(text, limits, span);
         if !problems.is_empty() {
             return Err(refuse(problems));
@@ -2455,36 +2529,33 @@ pub fn mesh_in_full(job: &Value, body: &str) -> bool {
     job["ops"].as_array().is_some_and(|ops| ops.iter().any(|op| op["type"] == "relief" && op["body"].as_str().unwrap_or("") == body && op["big_mesh"] == true))
 }
 
-/// `build` for a job that carves models: `bodies` maps each name of `bodies_needed` to
-/// that body as triangles.
-pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashMap<String, Mesh>, title: &str) -> Result<Built, String> {
-    let mut job = normalise(job);
-    let full_thickness = job["stock"]["thickness"].as_f64().unwrap_or(18.0);
-    let side = job["stock"]["cut_side"].as_str().map(String::from);
-    let bottom = side.as_deref() == Some(FACES[1]);
-    if bottom {
-        // what facing took off the top is gone from the board turned over
-        let faced_top: f64 = job["ops"]
-            .as_array()
-            .map(|ops| ops.iter().filter(|o| o["type"] == "facing" && o["face"].as_str().unwrap_or(FACES[0]) == FACES[0]).map(|o| o["depth"].as_f64().unwrap_or(0.0)).sum())
-            .unwrap_or(0.0);
-        job["stock"]["thickness"] = json!(full_thickness - faced_top);
-    }
-    let job = job;
+fn is_plug(op: &Value) -> bool {
+    op["type"].as_str() == Some("inlay") && op["part"].as_str() == Some(INLAY_PARTS[1])
+}
+
+/// What a job cuts, read from the design's sketches and bodies, before any toolpath.
+struct Laid {
+    /// The shapes of each sketch, and of each operation with picked ones.
+    parsed: HashMap<String, Vec<Part>>,
+    /// The open lines, the same way.
+    lines: HashMap<String, Vec<Polyline<f64>>>,
+    /// min x, min y, max x, max y of everything that is cut; None when that is the stock alone.
+    drawing: Option<[f64; 4]>,
+    /// The design's Z of the stock's top: a carved model's highest point, or 0.
+    model_top: f64,
+    fit_notes: Vec<String>,
+}
+
+/// `extents`: min x, y, z and max x, y, z of each body of `bodies_needed`.
+fn lay(job: &Value, sketches: &HashMap<String, Value>, extents: &HashMap<String, [f64; 6]>) -> Result<Laid, String> {
     let stock = &job["stock"];
     let thickness = stock["thickness"].as_f64().unwrap_or(18.0);
-    let overcut = stock["overcut"].as_f64().unwrap_or(0.3);
-    let safe_z = stock["safe_z"].as_f64().unwrap_or(10.0);
     let ops_json = job["ops"].as_array().cloned().unwrap_or_default();
-    if ops_json.is_empty() {
-        return Err("the job has no operations yet; add a profile, pocket or drill".into());
-    }
-
     let mut parsed: HashMap<String, Vec<Part>> = HashMap::new();
     let mut lines: HashMap<String, Vec<Polyline<f64>>> = HashMap::new();
     let mut bounds = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
     let mut fit_notes: Vec<String> = Vec::new();
-    for name in sketches_needed(&job) {
+    for name in sketches_needed(job) {
         let data = sketches.get(&name).ok_or_else(|| format!("the design has no sketch named {name}"))?;
         // lines that close no shape matter only to an engraving along them
         let has_line = |o: &Value| o["picked"].as_array().is_some_and(|ps| ps.iter().any(|p| p["line"].is_string()));
@@ -2526,7 +2597,6 @@ pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashM
     }
 
     // An inlay's plug is cut from a board of its own, mirrored: it cannot share a program with the pocket.
-    let is_plug = |o: &Value| o["type"].as_str() == Some("inlay") && o["part"].as_str() == Some(INLAY_PARTS[1]);
     if ops_json.iter().any(is_plug) {
         if let Some(other) = ops_json.iter().find(|o| !is_plug(o) && o["type"].as_str() != Some("facing")) {
             return Err(format!(
@@ -2546,18 +2616,98 @@ pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashM
     // a model to carve counts as part of the drawing
     for o in ops_json.iter().filter(|o| o["type"].as_str() == Some("relief")) {
         let body = o["body"].as_str().unwrap_or("");
-        let mesh = bodies.get(body).ok_or_else(|| {
+        let b = extents.get(body).ok_or_else(|| {
             let name = o["name"].as_str().unwrap_or("relief");
             if body.is_empty() { format!("{name}: the design has no body to carve") } else { format!("{name}: the design has no body named {body}") }
         })?;
-        let b = mesh.bounds();
         bounds = [bounds[0].min(b[0]), bounds[1].min(b[1]), bounds[2].max(b[3]), bounds[3].max(b[4])];
     }
     let drawing = (bounds[0] <= bounds[2]).then_some(bounds);
-    let datum = datum(stock, drawing)?;
-    // the design's Z of the stock's top: a carved model's highest point, or 0
-    let model_top = bodies.values().map(|m| m.bounds()[5]).fold(f64::NEG_INFINITY, f64::max);
+    let model_top = extents.values().map(|b| b[5]).fold(f64::NEG_INFINITY, f64::max);
     let model_top = if model_top.is_finite() { model_top } else { 0.0 };
+    Ok(Laid { parsed, lines, drawing, model_top, fit_notes })
+}
+
+/// The name of the body, and of its step in the timeline, that shows the stock in the design.
+pub const STOCK_BODY: &str = "CAM stock";
+
+/// Whether the design shows the stock as a body; None until a Stock form has said.
+pub fn shows_stock(job: &Value) -> Option<bool> {
+    job["stock"]["show_stock"].as_bool()
+}
+
+/// The name of the small cone that stands on the stock's body with its tip at the program's X0 Y0.
+pub const ZERO_MARK: &str = "CAM zero";
+
+/// The stock as a box in the design, before anything is cut from it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Board {
+    /// The lowest x, y and z.
+    pub corner: [f64; 3],
+    pub size: [f64; 3],
+    /// The program's X0 Y0, on the board's top.
+    pub zero: [f64; 3],
+}
+
+/// The extents of everything drawn in a sketch: min x, min y, max x, max y.
+pub fn sketch_extents(data: &Value) -> Option<[f64; 4]> {
+    let shapes = parts(data).unwrap_or_default();
+    let open = open_paths(data).unwrap_or_default();
+    shapes
+        .iter()
+        .filter_map(|p| p.outer.extents())
+        .chain(open.iter().filter_map(|l| l.extents()))
+        .map(|b| [b.min_x, b.min_y, b.max_x, b.max_y])
+        .reduce(|a, b| [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])])
+}
+
+/// Where the stock lies, as the build places it. `uncut` is what stands for the drawing while the
+/// job has no operations. None when nothing says how big the stock is yet.
+pub fn board(job: &Value, sketches: &HashMap<String, Value>, extents: &HashMap<String, [f64; 6]>, uncut: Option<[f64; 4]>) -> Result<Option<Board>, String> {
+    let job = normalise(job);
+    let laid = lay(&job, sketches, extents)?;
+    let stock = &job["stock"];
+    let none = job["ops"].as_array().map_or(true, Vec::is_empty);
+    let drawing = laid.drawing.or(uncut.filter(|_| none));
+    let sized = ["length", "width"].iter().all(|k| stock[*k].as_f64().unwrap_or(0.0) > 0.0);
+    if !sized && drawing.is_none() {
+        return Ok(None);
+    }
+    let d = datum(stock, drawing)?;
+    let ([x0, y0, x1, y1], top) = (d.stock, laid.model_top);
+    let thickness = stock["thickness"].as_f64().unwrap_or(18.0);
+    // a drawing of one straight line has no width to make a board of
+    Ok((x1 - x0 > 0.01 && y1 - y0 > 0.01).then(|| Board { corner: [x0, y0, top - thickness], size: [x1 - x0, y1 - y0, thickness], zero: [d.origin[0], d.origin[1], top] }))
+}
+
+/// `build` for a job that carves models: `bodies` maps each name of `bodies_needed` to
+/// that body as triangles.
+pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashMap<String, Mesh>, title: &str) -> Result<Built, String> {
+    let mut job = normalise(job);
+    let full_thickness = job["stock"]["thickness"].as_f64().unwrap_or(18.0);
+    let side = job["stock"]["cut_side"].as_str().map(String::from);
+    let bottom = side.as_deref() == Some(FACES[1]);
+    if bottom {
+        // what facing took off the top is gone from the board turned over
+        let faced_top: f64 = job["ops"]
+            .as_array()
+            .map(|ops| ops.iter().filter(|o| o["type"] == "facing" && o["face"].as_str().unwrap_or(FACES[0]) == FACES[0]).map(|o| o["depth"].as_f64().unwrap_or(0.0)).sum())
+            .unwrap_or(0.0);
+        job["stock"]["thickness"] = json!(full_thickness - faced_top);
+    }
+    let job = job;
+    let stock = &job["stock"];
+    let thickness = stock["thickness"].as_f64().unwrap_or(18.0);
+    let overcut = stock["overcut"].as_f64().unwrap_or(0.3);
+    let safe_z = stock["safe_z"].as_f64().unwrap_or(10.0);
+    let ops_json = job["ops"].as_array().cloned().unwrap_or_default();
+    if ops_json.is_empty() {
+        return Err("the job has no operations yet; add a profile, pocket or drill".into());
+    }
+
+    let extents = bodies.iter().map(|(k, m)| (k.clone(), m.bounds())).collect();
+    let Laid { mut parsed, mut lines, drawing, model_top, fit_notes } = lay(&job, sketches, &extents)?;
+    let datum = datum(stock, drawing)?;
 
     // A job cut from both sides: each side is built on its own, from the whole job so that the
     // stock lies the same for both. The bottom's drawing and models are seen in a mirror: the
@@ -2647,6 +2797,7 @@ pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashM
     // a preview works one operation out, where the whole job puts it
     let only = stock["only"].as_str();
     for o in ops_json.iter().filter(|o| only.map_or(true, |id| o["id"].as_str() == Some(id))) {
+        go_on()?;
         let kind = o["type"].as_str().unwrap_or("");
         // what is left of the stock under the faced surface
         let thickness = thickness - faced;
@@ -3013,7 +3164,7 @@ pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashM
                 pl
             };
             let mut regions: Vec<(Polyline<f64>, Vec<Polyline<f64>>)> = Vec::new();
-            let border = plug_border(&found, o["margin"].as_f64().unwrap_or(10.0)).unwrap_or(bounds);
+            let border = plug_border(&found, o["margin"].as_f64().unwrap_or(10.0)).or(drawing).unwrap_or([0.0; 4]);
             if plug {
                 // everything round the shapes inside a border, and the holes within the shapes
                 let mut rect = Polyline::new_closed();
@@ -3046,6 +3197,7 @@ pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashM
             // edge the V-bit alone cuts low enough for the other part to seat
             let (max_r, band, start, what) = if plug { (g * slope, g * slope, s, "plug") } else { (pocket_depth * slope, (pocket_depth - s) * slope, 0.0, "pocket") };
             for (outer, islands) in &regions {
+                go_on()?;
                 let v = vcarve_from(outer, islands, angle, max_r, stepdown, 0.25, start).map_err(|e| format!("{name}: {e}"))?;
                 if v.too_wide {
                     let c = clearer.ok_or_else(|| format!("{name}: the {what} has a flat floor the V-bit cannot clear; name a flat clearing tool (an end mill)"))?;
@@ -3101,6 +3253,7 @@ pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashM
         };
         let (mut corners_found, mut corners_made) = (0usize, 0usize);
         for target in &found {
+            go_on()?;
             match (o["type"].as_str().unwrap_or(""), target) {
                 ("profile", _) => {
                     let (pl, is_outline) = match target {
@@ -3514,6 +3667,7 @@ pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashM
     // One file per tool: each run of operations with the same tool is a program of its
     // own, checked on its own, to be run after fitting that tool and zeroing Z.
     let mut runs: Vec<std::ops::Range<usize>> = Vec::new();
+    go_on()?;
     for (i, op) in ops.iter().enumerate() {
         match runs.last_mut() {
             Some(r) if ops[r.start].tool.number == op.tool.number => r.end = i + 1,
@@ -3560,6 +3714,7 @@ pub fn build_with(job: &Value, sketches: &HashMap<String, Value>, bodies: &HashM
     // The job cut out of a board, move by move with each tool's shape. A stock whose size was
     // not given is taken as the drawing and a tool's width round it.
     let board = if datum.sized { datum.stock } else { [datum.stock[0] - limits.margin, datum.stock[1] - limits.margin, datum.stock[2] + limits.margin, datum.stock[3] + limits.margin] };
+    go_on()?;
     let simulated = crate::sim::simulate(&ops, board, thickness, 900_000);
     if let Some(c) = simulated.crashes.first() {
         return Err(format!(

@@ -109,6 +109,10 @@ pub fn verify_spanning(text: &str, lim: &Limits, span: &mut Span) -> Vec<String>
 
     for (i, raw) in text.lines().enumerate() {
         let n = i + 1;
+        // the longest stage of a job of many cuts; a check given up on has not passed
+        if n % 16 == 0 && crate::camjob::stopping() {
+            return vec![crate::camjob::STOPPED.to_string()];
+        }
         if raw.trim() == "%" {
             continue; // the start and end marker
         }

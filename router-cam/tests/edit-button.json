@@ -1,0 +1,14 @@
+{
+ "entry": "edit-row",
+ "params": {
+  "panel": "cam",
+  "event": "press",
+  "value": null,
+  "row": "op2"
+ },
+ "design": "plate-job.sc",
+ "expect": {
+  "error": "any",
+  "message": "interactive_required"
+ }
+}

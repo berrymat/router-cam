@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use router_cam_core::relief::Mesh;
-use router_cam_core::camjob::{bodies_needed, build_with, importable, mesh_in_full, add_from_library, library_numbers, library_state, library_with, library_without, new_job, apply, build, default_job, normalise, sketches_needed, summary};
+use router_cam_core::camjob::{bodies_needed, build_with, importable, mesh_in_full, add_from_library, machine_of, quick, stop_when, STOPPED, library_numbers, library_state, library_with, library_without, new_job, apply, build, default_job, normalise, sketches_needed, summary};
 use serde_json::{json, Value};
 
 fn sketches() -> HashMap<String, Value> {
@@ -401,13 +401,13 @@ fn tools_are_kept_in_a_library_between_designs() {
     assert!(library[0].get("id").is_none(), "the library keeps no job ids");
 
     // a new design starts with them
-    let fresh = new_job(&library);
+    let fresh = new_job(&library, &Value::Null);
     let numbers = |job: &Value| job["tools"].as_array().unwrap().iter().map(|t| t["number"].as_i64().unwrap()).collect::<Vec<_>>();
     assert_eq!(numbers(&fresh), vec![1, 3]);
     assert_eq!(fresh["tools"][1]["feed"], 1800.0);
     assert_eq!(fresh["tools"][1]["angle"], 90.0);
-    assert_eq!(numbers(&new_job(&json!([]))), vec![1], "no library: the usual 6 mm end mill");
-    assert_eq!(numbers(&new_job(&Value::Null)), vec![1]);
+    assert_eq!(numbers(&new_job(&json!([]), &Value::Null)), vec![1], "no library: the usual 6 mm end mill");
+    assert_eq!(numbers(&new_job(&Value::Null, &Value::Null)), vec![1]);
 
     // a design with its own tool 1 keeps it and gains the rest
     let mut other = default_job();
@@ -1869,4 +1869,108 @@ fn a_job_is_imported_only_when_it_is_one_and_loses_nothing() {
     }
     assert!(importable(&old, &json!({"job": old})).unwrap_err().contains("4 operations"));
     assert!(importable(&old, &json!({"job": old, "replace": true})).is_ok());
+}
+
+#[test]
+fn a_new_design_starts_with_the_machine_last_used() {
+    let none: Option<&str> = None;
+    let mut first = default_job();
+    apply(&mut first, "setup", &json!({"machine": "Onefinity Foreman", "origin": "lower left", "z_zero": "machine bed", "safe_z": 15, "atc": true, "arcs": false,
+        "thickness": 12, "length": 300, "width": 200, "file": "first.nc", "fit_clearance": 0.3}), none).unwrap();
+    let fresh = new_job(&json!([]), &machine_of(&first));
+    let s = &fresh["stock"];
+    assert_eq!(s["machine"], "Onefinity Foreman");
+    assert_eq!(s["travel_y"], 1247.0);
+    assert_eq!((&s["origin"], &s["z_zero"]), (&json!("lower left"), &json!("machine bed")));
+    assert_eq!((&s["safe_z"], &s["atc"], &s["arcs"]), (&json!(15.0), &json!(true), &json!(false)));
+    // the piece of wood and the file are the other design's own
+    assert_eq!((&s["thickness"], &s["length"], &s["file"], &s["fit_clearance"]), (&json!(18.0), &json!(0.0), &json!("part.nc"), &json!(0.1)));
+
+    // a custom machine keeps its travel
+    apply(&mut first, "setup", &json!({"machine": "custom", "travel_x": 500, "travel_y": 400, "travel_z": 90}), none).unwrap();
+    assert_eq!(new_job(&json!([]), &machine_of(&first))["stock"]["travel_x"], 500.0);
+
+    // settings this version does not know are dropped, not half used
+    for bad in [json!({"machine": "Shapeoko", "safe_z": 15}), json!("no object"), json!({"machine": "custom"})] {
+        assert_eq!(new_job(&json!([]), &bad)["stock"], default_job()["stock"], "{bad}");
+    }
+}
+
+#[test]
+fn a_duplicate_follows_its_operation() {
+    let mut job = plate_job();
+    let names = |job: &Value| job["ops"].as_array().unwrap().iter().map(|o| o["name"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    assert_eq!(apply(&mut job, "duplicate_op", &json!({"row": "op2"}), None).unwrap(), "pocket copy");
+    assert_eq!(names(&job), ["holes", "pocket", "pocket copy", "bore", "cut out"]);
+    assert_eq!(job["ops"][2]["id"], "op5");
+    assert_eq!(job["ops"][2]["depth"], job["ops"][1]["depth"]);
+    // a copy of the copy is numbered
+    assert_eq!(apply(&mut job, "duplicate_op", &json!({"row": "op5"}), None).unwrap(), "pocket copy 2");
+    // changing the copy leaves the first alone
+    apply(&mut job, "pocket", &json!({"id": "op5", "depth": 3}), None).unwrap();
+    assert_eq!((&job["ops"][1]["depth"], &job["ops"][2]["depth"]), (&json!(6.0), &json!(3.0)));
+    assert!(apply(&mut job, "duplicate_op", &json!({"row": "t1"}), None).unwrap_err().contains("select an operation"));
+    assert!(build(&job, &sketches(), "x").is_ok());
+}
+
+#[test]
+fn only_a_job_without_reliefs_is_quick_to_check() {
+    let mut job = default_job();
+    assert!(!quick(&job), "nothing to check yet");
+    job["ops"] = json!([{"id": "op1", "type": "profile"}]);
+    assert!(quick(&job));
+    job["ops"] = json!([{"id": "op1", "type": "profile"}, {"id": "op2", "type": "relief"}]);
+    assert!(!quick(&job));
+}
+
+#[test]
+fn a_build_can_be_told_to_stop() {
+    let job = plate_job();
+    stop_when(Some(|| true));
+    assert_eq!(build(&job, &sketches(), "x").err().unwrap(), STOPPED);
+    // wherever it is stopped, the answer is that it was: never a job that passed, or another fault
+    thread_local!(static LEFT: std::cell::Cell<u32> = const { std::cell::Cell::new(0) });
+    for asked in 0..1000 {
+        LEFT.set(asked);
+        stop_when(Some(|| { let n = LEFT.get(); LEFT.set(n.saturating_sub(1)); n == 0 }));
+        match build(&job, &sketches(), "x") {
+            Err(e) => assert!(e.contains(STOPPED), "{e}"),
+            Ok(_) => { assert!(asked > 5, "asked {asked}"); break }
+        }
+    }
+    stop_when(Some(|| false));
+    assert!(build(&job, &sketches(), "x").is_ok());
+    stop_when(None);
+    assert!(build(&job, &sketches(), "x").is_ok());
+}
+
+#[test]
+fn the_stock_is_a_board_under_the_face_the_cuts_start_from() {
+    use router_cam_core::camjob;
+    let none = HashMap::new();
+    let mut job = camjob::new_job(&json!([]), &json!({}));
+    // nothing says how big it is, and no Stock form has asked for it to be shown
+    assert_eq!(camjob::board(&job, &sketches(), &none, None).unwrap(), None);
+    assert_eq!(camjob::shows_stock(&job), None);
+    camjob::apply(&mut job, "setup", &json!({"thickness": 12, "length": 300, "width": 200}), None).unwrap();
+    assert_eq!(camjob::shows_stock(&job), Some(true));
+    let b = camjob::board(&job, &sketches(), &none, None).unwrap().unwrap();
+    assert_eq!((b.corner, b.size, b.zero), ([0.0, 0.0, -12.0], [300.0, 200.0, 12.0], [0.0; 3]));
+    // with no cut yet, it is centred on what is drawn all the same
+    let b = camjob::board(&job, &sketches(), &none, Some([100.0, 50.0, 200.0, 90.0])).unwrap().unwrap();
+    assert_eq!((b.corner, b.zero), ([0.0, -30.0, -12.0], [0.0; 3]));
+    // it lies where the build puts the stock, sized or not
+    let name = sketches().keys().next().unwrap().clone();
+    camjob::apply(&mut job, "profile", &json!({"tabs": 0}), Some(&name)).unwrap();
+    for size in [json!({}), json!({"origin": "upper right"}), json!({"length": 0, "width": 0, "origin": "centre"})] {
+        camjob::apply(&mut job, "setup", &size, None).unwrap();
+        let d = camjob::build(&job, &sketches(), "t").unwrap().datum;
+        // (what stands for the drawing is not looked at once there is a cut)
+        let camjob::Board { corner: at, size: by, zero } = camjob::board(&job, &sketches(), &none, Some([900.0, 900.0, 901.0, 901.0])).unwrap().unwrap();
+        assert_eq!([at[0], at[1], at[0] + by[0], at[1] + by[1]], d.stock);
+        assert_eq!(zero, [d.origin[0], d.origin[1], 0.0]);
+    }
+    // the choice goes on to the next design, either way
+    camjob::apply(&mut job, "setup", &json!({"show_stock": false}), None).unwrap();
+    assert_eq!(camjob::shows_stock(&camjob::new_job(&json!([]), &camjob::machine_of(&job))), Some(false));
 }

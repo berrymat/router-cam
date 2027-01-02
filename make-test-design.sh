@@ -203,7 +203,9 @@ json.dump([run("parts", {}), run("setup", {"file": "panels.nc"})], open(out + "/
 json.dump([run("parts", {}), run("setup", {"file": "sheets.nc", "length": 300, "width": 200, "place": "corner at the sketch origin"})], open(out + "/panels-sheets.json", "w"))
 json.dump([vbit90, ("engrave", {"tool": 3})] and [run(*vbit90), run("engrave", {"tool": 3})], open(out + "/no-lines.json", "w"))
 PY
-C="solidcraft-cli --plugins-dir $T/plugins run"
+# settings of its own for each design: the machine last set is kept for the next new design
+fresh() { SOLIDCRAFT_SETTINGS_DIR="$(mktemp -d "$T/settings.XXXXXX")" solidcraft-cli --plugins-dir "$T/plugins" run "$@"; }
+C=fresh
 $C "$T/plate.json" --in router-cam/tests/plate.sc --save router-cam/tests/plate-job.sc > "$T/log" 2>&1 || { tail -c 800 "$T/log"; exit 1; }
 $C "$T/panel.json" --in router-cam/tests/plate.sc --save router-cam/tests/panel-job.sc > "$T/log" 2>&1 || { tail -c 800 "$T/log"; exit 1; }
 $C "$T/whole.json" --in router-cam/tests/plate.sc --save router-cam/tests/whole-job.sc > "$T/log" 2>&1 || { tail -c 800 "$T/log"; exit 1; }
